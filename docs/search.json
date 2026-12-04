@@ -1,0 +1,1339 @@
+[
+  {
+    "objectID": "laboratorio-tidyverse.html",
+    "href": "laboratorio-tidyverse.html",
+    "title": "Laboratorio de análisis con tidyverse",
+    "section": "",
+    "text": "Trece casos breves con datos ficticios que puede crear directamente en R. Copie y ejecute la preparación y luego pruebe cada ejemplo. En parejas, una persona escribe el código y la otra revisa qué representa una fila antes y después de cada paso."
+  },
+  {
+    "objectID": "laboratorio-tidyverse.html#antes-de-empezar",
+    "href": "laboratorio-tidyverse.html#antes-de-empezar",
+    "title": "Laboratorio de análisis con tidyverse",
+    "section": "Antes de empezar",
+    "text": "Antes de empezar\nInstale los paquetes una vez con install.packages(c(\"dplyr\", \"lubridate\", \"stringr\", \"tidyr\")). Al abrir una sesión nueva, cargue los paquetes:\nlibrary(dplyr)\nlibrary(lubridate)\nlibrary(stringr)\nlibrary(tidyr)\nConsulte la agenda de clase 4, clase 5 o clase 6 para saber qué caso se explica en vivo, cuál se practica en clase y qué tarea debe entregar."
+  },
+  {
+    "objectID": "laboratorio-tidyverse.html#dplyr-filtrar-y-resumir",
+    "href": "laboratorio-tidyverse.html#dplyr-filtrar-y-resumir",
+    "title": "Laboratorio de análisis con tidyverse",
+    "section": "dplyr · Filtrar y resumir",
+    "text": "dplyr · Filtrar y resumir\n\nClase 5 · Cafetería del campus\n¿Qué turno tiene más pedidos y cuál genera más ingresos?\npedidos &lt;- tribble(\n  ~fecha_hora,       ~producto,       ~unidades, ~precio_crc,\n  \"2026-11-02 08:15\", \" Café \",               2,        1000,\n  \"2026-11-02 09:10\", \"CAFÉ\",                 1,        1000,\n  \"2026-11-02 12:20\", \"Almuerzo\",             2,        3500,\n  \"2026-11-02 13:05\", \" ALMUERZO \",           1,        3500,\n  \"2026-11-03 08:40\", \"café\",                 3,        1000,\n  \"2026-11-03 12:10\", \"Almuerzo\",             1,        3500,\n  \"2026-11-03 15:30\", \"Repostería\",           2,        1500,\n  \"2026-11-03 16:00\", \" repostería \",         1,        1500\n)\n\npedidos_limpios &lt;- pedidos |&gt;\n  mutate(\n    producto = str_to_lower(str_squish(producto), locale = \"es\"),\n    fecha_hora = ymd_hm(fecha_hora, tz = \"America/Costa_Rica\"),\n    hora = hour(fecha_hora),\n    turno = case_when(hora &lt; 12 ~ \"Mañana\", hora &lt; 14 ~ \"Mediodía\", TRUE ~ \"Tarde\"),\n    ingreso_crc = unidades * precio_crc\n  )\n\nturnos &lt;- pedidos_limpios |&gt;\n  group_by(turno) |&gt;\n  summarise(\n    pedidos = n(), unidades = sum(unidades), ingresos_crc = sum(ingreso_crc),\n    .groups = \"drop\"\n  ) |&gt;\n  arrange(desc(ingresos_crc))\n\nturnos\nCada fila es un pedido. Si alguien compra dos cafés, eso cuenta como un pedido, dos unidades y ₡2 000 de ingreso.\n\nstr_squish() quita espacios sobrantes y str_to_lower() unifica las mayúsculas. Así, « Café » y «CAFÉ» quedan como café.\nymd_hm() convierte el texto en fecha y hora, y hour() extrae la hora. Los casos de case_when() se evalúan en orden. Un pedido a las 12:00 cae en mediodía y uno a las 14:00, en tarde.\ngroup_by(turno) permite aplicar las operaciones a cada turno. n() cuenta filas y sum(unidades) suma las cantidades; sus resultados pueden diferir. Mañana y mediodía tienen tres pedidos cada uno, y mediodía tiene más ingresos.\nUn filtro de ₡6 000 aplicado a pedidos_limpios busca pedidos individuales. El mismo umbral aplicado a turnos busca totales por turno.\n\nEn clase. Filtren el café antes de las 9 a. m. Luego seleccionen café o repostería con al menos dos unidades. Finalmente, comparen aplicar el umbral de ₡6 000 antes y después de agrupar por turno.\n\n\nClase 5 · Cartelera de cine\n¿Cuáles fueron las dos películas con mayor asistencia de cada género?\ncine &lt;- tribble(\n  ~pelicula, ~genero,      ~asistentes,\n  \"Órbita\",  \" Ciencia \",         120,\n  \"Futuro\",  \"CIENCIA\",            90,\n  \"Planeta\", \"ciencia\",            90,\n  \"El viaje\",\"drama\",              84,\n  \"Lluvia\",  \"Drama\",              99,\n  \"Arena\",   \"drama\",              70\n)\ncine_limpio &lt;- cine |&gt;\n  mutate(genero = str_to_lower(str_squish(genero), locale = \"es\"))\n\ncine_limpio |&gt;\n  group_by(genero) |&gt;\n  arrange(desc(asistentes), pelicula, .by_group = TRUE) |&gt;\n  slice_head(n = 2) |&gt;\n  ungroup()\nTras unificar los nombres de género, group_by(genero) da a cada género su propia clasificación. arrange() ordena por asistencia y usa el título para desempatar. slice_head(n = 2) conserva dos filas de cada grupo. Si el criterio del evento exige premiar todos los empates, slice_max(..., with_ties = TRUE) puede devolver más de dos filas.\nRevise el cálculo. En ciencia hay tres asistencias: 120, 90 y 90. ¿Qué pierde el resultado si exige exactamente dos títulos?\nEn clase. Usen slice_max() para conservar todos los empates en el segundo puesto. Expliquen por qué un género puede devolver más de dos filas."
+  },
+  {
+    "objectID": "laboratorio-tidyverse.html#lubridate-fechas-y-horas",
+    "href": "laboratorio-tidyverse.html#lubridate-fechas-y-horas",
+    "title": "Laboratorio de análisis con tidyverse",
+    "section": "lubridate · Fechas y horas",
+    "text": "lubridate · Fechas y horas\n\nClase 5 · Filas en un festival\n¿A qué hora hubo más personas que esperaron más de 15 minutos?\nfestival &lt;- tribble(\n  ~llegada,          ~espera_min,\n  \"2026-11-07 09:05\",          8,\n  \"2026-11-07 09:25\",         20,\n  \"2026-11-07 10:10\",         19,\n  \"2026-11-07 10:25\",         25,\n  \"2026-11-07 10:50\",         15,\n  \"2026-11-07 11:05\",         16\n) |&gt;\n  mutate(llegada = ymd_hm(llegada, tz = \"America/Costa_Rica\"),\n         hora = hour(llegada))\n\nfestival |&gt; filter(espera_min &gt; 15) |&gt; count(hora, sort = TRUE)\nhour(llegada) saca la hora. Si la llegada fue a las 10:25, queda en el grupo de las 10. espera_min &gt; 15 incluye 16 minutos y excluye exactamente 15. Después del filtro, count(hora) cuenta las esperas largas.\nPara calcular una proporción, agrupe la tabla completa por hora y calcule la media de la condición lógica. En las 10 a. m., dos de tres esperas superan 15 minutos: aproximadamente 67 %. Si filtra primero las esperas largas, desaparecen las filas que hacen falta para el denominador.\nEn clase. Cuenten todas las llegadas por hora y calculen qué proporción esperó más de 15 minutos. Comparen el número absoluto con la proporción.\n\n\nClase 5 · Torneo de fútbol\n¿Qué equipo consiguió más puntos en partidos de fin de semana?\npartidos &lt;- tribble(\n  ~fecha,       ~equipo, ~favor, ~contra,\n  \"2026-11-06\", \"Norte\",      3,       0,\n  \"2026-11-07\", \"Norte\",      2,       1,\n  \"2026-11-08\", \"Norte\",      0,       0,\n  \"2026-11-07\", \"Sur\",        1,       2,\n  \"2026-11-08\", \"Sur\",        2,       0\n) |&gt;\n  mutate(\n    fecha = ymd(fecha),\n    dia = wday(fecha, week_start = 1),\n    puntos = case_when(favor &gt; contra ~ 3L, favor == contra ~ 1L, TRUE ~ 0L)\n  )\n\npartidos |&gt;\n  filter(dia &gt;= 6) |&gt;\n  group_by(equipo) |&gt;\n  summarise(puntos = sum(puntos), .groups = \"drop\")\nymd() interpreta la fecha y wday(..., week_start = 1) devuelve 1 para lunes, 6 para sábado y 7 para domingo. case_when() convierte el marcador de cada registro en 3, 1 o 0 puntos. Con group_by(equipo), la suma se calcula por equipo.\nRevise el cálculo. Norte tiene una victoria y un empate en el fin de semana. La victoria del viernes queda fuera del filtro de días.\nEn clase. Agreguen partidos jugados y puntos por partido al resumen. Expliquen por qué el partido del viernes queda fuera.\n\n\nClase 5 · Reservas de tutorías\n¿Qué día tuvo una mayor proporción de ausencias?\ncitas &lt;- tribble(\n  ~fecha,       ~asistio,\n  \"2026-11-02\", TRUE,\n  \"2026-11-02\", FALSE,\n  \"2026-11-03\", FALSE,\n  \"2026-11-09\", FALSE,\n  \"2026-11-09\", TRUE,\n  \"2026-11-10\", NA\n) |&gt;\n  mutate(dia = wday(ymd(fecha), week_start = 1))\n\ncitas |&gt;\n  filter(!is.na(asistio)) |&gt;\n  group_by(dia) |&gt;\n  summarise(citas_con_dato = n(), proporcion_ausencias = mean(!asistio),\n            .groups = \"drop\")\nasistio == FALSE representa una ausencia confirmada y NA indica que falta el dato. La negación !asistio convierte las ausencias en TRUE; mean(!asistio) calcula su proporción entre las citas que quedaron tras el filtro.\nCompruebe el denominador. El martes hubo dos citas. Para una sabemos que la persona faltó y para la otra no hay dato. Por eso conviene decir «1 de 1 con dato» al informar el 100 %.\nEn clase. Calculen también cuántas citas tienen asistencia desconocida. Expliquen qué pasa si cuentan esas citas en el denominador de la proporción.\n\n\nClase 5 · Entregas de un comercio\n¿Cuánto tardan las entregas por cantón?\nentregas &lt;- tribble(\n  ~canton,     ~salida,            ~llegada,\n  \"Cartago\",   \"2026-11-02 08:00\", \"2026-11-02 08:30\",\n  \"Cartago\",   \"2026-11-02 09:00\", \"2026-11-02 10:30\",\n  \"Paraíso\",   \"2026-11-02 10:00\", \"2026-11-02 10:40\",\n  \"Paraíso\",   \"2026-11-02 10:30\", \"2026-11-02 11:20\"\n) |&gt;\n  mutate(\n    across(c(salida, llegada), ~ ymd_hm(.x, tz = \"America/Costa_Rica\")),\n    minutos = as.numeric(difftime(llegada, salida, units = \"mins\"))\n  )\n\nentregas |&gt;\n  group_by(canton) |&gt;\n  summarise(mediana_min = median(minutos), maximo_min = max(minutos),\n            .groups = \"drop\")\nCon across() hacemos la misma conversión en las columnas de salida y llegada. difftime() calcula cuántos minutos pasaron entre las dos. as.numeric() deja el resultado como número para poder sacar la mediana y el máximo.\nRevise el cálculo. De 09:00 a 10:30 pasan 90 minutos. En Cartago, la mediana de 30 y 90 es 60 minutos, y el máximo es 90. Si la llegada queda antes de la salida, revise ese registro antes de interpretarlo.\nEn clase. Encuentren todas las entregas que tardaron más de 45 minutos. Muestren cantón, duración y hora de llegada, de mayor a menor demora.\n\n\nClase 5 · Asistencia al gimnasio\n¿Qué mes tuvo más visitas y cuál atrajo a más personas distintas?\nvisitas &lt;- tribble(\n  ~fecha,       ~persona,\n  \"2026-10-01\", \"A\",\n  \"2026-10-02\", \"A\",\n  \"2026-10-03\", \"A\",\n  \"2026-10-04\", \"B\",\n  \"2026-11-01\", \"A\",\n  \"2026-11-02\", \"C\",\n  \"2026-11-03\", \"D\"\n) |&gt;\n  mutate(mes = floor_date(ymd(fecha), \"month\"))\n\nvisitas |&gt;\n  group_by(mes) |&gt;\n  summarise(visitas = n(), personas = n_distinct(persona), .groups = \"drop\")\nfloor_date(..., \"month\") pone el primer día del mes como etiqueta para agrupar las visitas. n() cuenta todas las visitas y n_distinct(persona) cuenta a cada persona una vez dentro del mes.\nRevise el cálculo. En octubre hay cuatro visitas y dos personas. En noviembre hay tres visitas y tres personas. El mes que lidera depende de qué se cuente.\nEn clase. Cuenten las visitas por mes y persona. Filtren quienes visitaron más de una vez en el mismo mes."
+  },
+  {
+    "objectID": "laboratorio-tidyverse.html#stringr-trabajar-con-texto",
+    "href": "laboratorio-tidyverse.html#stringr-trabajar-con-texto",
+    "title": "Laboratorio de análisis con tidyverse",
+    "section": "stringr · Trabajar con texto",
+    "text": "stringr · Trabajar con texto\n\nClase 4 · Reclamos de una tienda\n¿Qué temas aparecen en los comentarios, incluso si un comentario menciona dos?\nreclamos &lt;- tibble(\n  comentario = c(\"La ENTREGA tardó\", \"Problemas con el cobro\",\n                 \"Entrega y devolución\", \"Gracias por la atención\")\n) |&gt;\n  mutate(\n    texto = str_to_lower(str_squish(comentario), locale = \"es\"),\n    entrega = str_detect(texto, \"entrega\"),\n    cobro = str_detect(texto, \"cobro\"),\n    devolucion = str_detect(texto, \"devoluci[oó]n\")\n  )\n\nreclamos |&gt; summarise(across(c(entrega, cobro, devolucion), sum))\nUna fila es un comentario. comentario conserva el texto original y texto guarda una copia preparada para buscar.\n\nstr_squish() elimina espacios sobrantes y str_to_lower(..., locale = \"es\") convierte mayúsculas a minúsculas. Por ejemplo, «La ENTREGA tardó» queda como «la entrega tardó».\nCada str_detect() devuelve TRUE si encuentra el texto que buscamos, y FALSE si no lo encuentra. devoluci[oó]n permite que la letra en esa posición sea o u ó. Un mismo comentario puede activar dos columnas.\nacross() aplica sum() a cada indicador. Al sumar, R cuenta cada TRUE como 1 y cada FALSE como 0. El resultado son conteos por tema.\n\n\n\n\nComentario\nEntrega\nCobro\nDevolución\n\n\n\n\nLa ENTREGA tardó\nSí\nNo\nNo\n\n\nProblemas con el cobro\nNo\nSí\nNo\n\n\nEntrega y devolución\nSí\nNo\nSí\n\n\nGracias por la atención\nNo\nNo\nNo\n\n\nTotal por tema\n2\n1\n1\n\n\n\nentrega & devolucion exige que ocurran las dos condiciones. entrega | devolucion acepta cualquiera. Al negar una expresión entre paréntesis con !, se seleccionan las filas donde la combinación completa es falsa. Por ejemplo, !(entrega | cobro | devolucion) conserva los comentarios sin ninguna de esas menciones. Buscar «entrega» detecta el tema incluso en «la entrega fue rápida»; para determinar si hubo un problema hace falta leer el contexto.\nEn clase. Conserven los reclamos que mencionan conjuntamente entrega y devolución. Busquen una fila que no mencione ninguno de los tres temas.\n\n\nClase 4 · Inventario con nombres inconsistentes\n¿Cuántos productos distintos quedan después de normalizar los nombres?\ninventario &lt;- tibble(\n  producto_original = c(\" Café molido \", \"CAFÉ  MOLIDO\", \"Té negro\",\n                        \" té negro \", \"Té verde\")\n) |&gt;\n  mutate(producto = str_to_lower(str_squish(producto_original), locale = \"es\"))\n\ninventario |&gt;\n  summarise(antes = n_distinct(producto_original), despues = n_distinct(producto))\n\ninventario |&gt; count(producto, sort = TRUE)\nConserve la columna original para rastrear cambios. « Café molido » y «CAFÉ MOLIDO» quedan como «café molido» al aplicar ambas funciones. n_distinct() compara la cantidad de nombres únicos antes y después. count(producto) muestra cuántas filas se reunieron bajo cada nombre limpio.\nLímite de la regla. Dos nombres con distinto significado pueden parecer similares. Revisar las variantes originales ayuda a detectar duplicados y a evitar unir productos distintos.\nEn clase. Muestren solamente los nombres que se repiten después de la limpieza. Cuenten sus variantes originales.\n\n\nClase 4 · Encuesta sobre transporte\n¿Qué motivos mencionan quienes llegaron tarde?\nencuesta &lt;- tribble(\n  ~tarde, ~respuesta,\n  TRUE,   \"Mucho TRÁFICO y lluvia\",\n  TRUE,   \"No pasó el bus\",\n  TRUE,   \"Tráfico en carretera\",\n  FALSE,  \"El bus llegó a tiempo\",\n  TRUE,   \"Se me hizo tarde\"\n) |&gt;\n  mutate(\n    texto = str_to_lower(str_squish(respuesta), locale = \"es\"),\n    trafico = str_detect(texto, \"tr[aá]fico\"),\n    lluvia = str_detect(texto, \"lluvia\"),\n    bus = str_detect(texto, \"bus\")\n  )\n\nencuesta |&gt; filter(tarde) |&gt; summarise(across(c(trafico, lluvia, bus), sum))\ntarde identifica un grupo y el texto identifica temas. Primero se conservan las filas con tarde == TRUE. Luego se suman las columnas lógicas para ese grupo. Una persona puede mencionar dos motivos en la misma respuesta.\nPara comparar grupos. Los conteos dan el número de respuestas que mencionan cada tema. Si los grupos tienen tamaños diferentes, acompañe el conteo con el número de respuestas del grupo antes de comparar.\nEn clase. Repitan el resumen para quienes llegaron a tiempo. Entre quienes llegaron tarde, encuentren quién no mencionó ninguno de los tres motivos."
+  },
+  {
+    "objectID": "laboratorio-tidyverse.html#tidyr-reorganizar-tablas",
+    "href": "laboratorio-tidyverse.html#tidyr-reorganizar-tablas",
+    "title": "Laboratorio de análisis con tidyverse",
+    "section": "tidyr · Reorganizar tablas",
+    "text": "tidyr · Reorganizar tablas\n\nClase 6 · Lluvia por estación\n¿Qué mes tuvo más lluvia registrada en cada estación?\nlluvia_ancha &lt;- tribble(\n  ~estacion, ~enero, ~febrero, ~marzo,\n  \"Cartago\",     12,       0,     25,\n  \"Paraíso\",     18,      NA,     32\n)\n\nlluvia_larga &lt;- lluvia_ancha |&gt;\n  pivot_longer(-estacion, names_to = \"mes\", values_to = \"lluvia_mm\")\n\nlluvia_larga |&gt;\n  filter(!is.na(lluvia_mm)) |&gt;\n  group_by(estacion) |&gt;\n  slice_max(lluvia_mm, n = 1) |&gt;\n  ungroup()\npivot_longer(-estacion) guarda los encabezados mensuales en mes y los antiguos valores en lluvia_mm. El nombre de la estación se repite porque ahora hay una fila por estación y mes. Dos estaciones y tres meses producen seis filas, incluida la observación faltante.\nRevise el cálculo. Busque febrero para Cartago y Paraíso antes y después de transformar. El cero de Cartago es una medición registrada. El NA de Paraíso sigue en la tabla larga; el filtro del ejemplo lo excluye solo al buscar un máximo observado.\nEn clase. Encuentren por separado la fila con cero y la fila con dato faltante. Después cuenten cuántos meses con dato tiene cada estación.\n\n\nClase 6 · Inscripciones a talleres\n¿Cómo comparamos dos modalidades lado a lado?\ntalleres &lt;- tribble(\n  ~taller, ~modalidad,   ~inscritos,\n  \"R\",     \"Presencial\",         18,\n  \"R\",     \"Virtual\",            24,\n  \"Excel\", \"Presencial\",         16,\n  \"Mapas\", \"Presencial\",         12,\n  \"Mapas\", \"Virtual\",            10\n)\n\ntalleres_ancho &lt;- talleres |&gt;\n  pivot_wider(names_from = modalidad, values_from = inscritos)\n\ntalleres_ancho\nnames_from = modalidad toma los valores Presencial y Virtual para crear columnas. values_from = inscritos indica qué número va en cada celda. taller identifica la fila. Excel queda con NA en Virtual porque falta esa combinación en la tabla inicial.\nAntes de usarlo en otros datos. Revise con count(taller, modalidad) que cada pareja aparezca una sola vez. Si hay duplicados, defina qué se debe sumar, promediar o conservar según el significado de los registros.\nEn clase. Calculen cuántas inscripciones más hubo en modalidad virtual que presencial. Identifiquen por qué Excel tiene un dato faltante en la comparación.\n\n\nClase 6 · Sensores y fechas sin lectura\n¿Cómo podemos mostrar los días que no aparecen en la tabla?\nlecturas &lt;- tribble(\n  ~sensor, ~fecha,       ~valor,\n  \"A\",     \"2026-11-01\",     18,\n  \"A\",     \"2026-11-03\",     19,\n  \"B\",     \"2026-11-01\",     NA,\n  \"B\",     \"2026-11-03\",     20\n) |&gt;\n  mutate(fecha = ymd(fecha), fila_original = TRUE)\n\nlecturas_completas &lt;- lecturas |&gt;\n  complete(sensor, fecha = seq(min(fecha), max(fecha), by = \"day\"),\n           fill = list(fila_original = FALSE), explicit = FALSE)\n\nlecturas_completas\nseq(..., by = \"day\") enumera todos los días del intervalo. complete() cruza los días con ambos sensores para hacer visibles las combinaciones sin fila. Con fila_original sabemos de dónde salió la fila. Si vale FALSE, la agregó complete().\nRevise el cálculo. El 2 de noviembre faltaba para los dos sensores. El sensor B del 1 de noviembre ya tenía fila, con un NA en el valor. En los tres casos falta una medición; solo dos filas fueron añadidas.\nEn clase. Separen las filas que agregó R de las que ya estaban pero no tenían una lectura. ¿Cuántas hay de cada tipo?\n\n\nClase 6 · Pedidos con códigos compuestos\n¿Cómo separamos sede y turno cuando comparten una columna?\ncodigos &lt;- tribble(\n  ~codigo,          ~pedidos,\n  \"Cartago-Manana\",       12,\n  \"Cartago-Tarde\",         8,\n  \"Paraiso-Manana\",       10,\n  \"Paraiso-Tarde\",         6\n)\n\npor_sede &lt;- codigos |&gt;\n  separate_wider_delim(codigo, delim = \"-\", names = c(\"sede\", \"turno\"))\n\npor_sede\nseparate_wider_delim() separa cada código en el guion. En «Cartago-Manana», Cartago va a sede y Manana a turno. La columna pedidos conserva sus valores. Después, pivot_wider() permite comparar ambos turnos en la misma fila.\nCompruebe el supuesto. Los cuatro códigos tienen un solo guion. Si apareciera un código de otro formato, convendría revisar cómo separarlo antes de calcular totales.\nEn clase. Conviertan mañana y tarde en columnas con pivot_wider() y calculen el total de pedidos por sede."
+  },
+  {
+    "objectID": "laboratorio-tidyverse.html#tareas",
+    "href": "laboratorio-tidyverse.html#tareas",
+    "title": "Laboratorio de análisis con tidyverse",
+    "section": "Tareas",
+    "text": "Tareas\nEntreguen el archivo de R, la tabla que pide cada tarea y una explicación breve. El código debe correr de principio a fin. Cada tarea vale 10 puntos: 4 por preparar bien los datos, 3 por la tabla que produce el código y 3 por explicar el resultado con los datos a la vista.\n\nClase 5 · Trabajo grupal II\nCafetería en días hábiles y fin de semana\nDescargar plantilla en R. Trabajo grupal II\nEn grupo, inventen seis pedidos: tres del viernes 6 y tres del sábado 7 de noviembre de 2026. Escriban algún producto de más de una forma, con espacios de más o mayúsculas, y apliquen la limpieza que vimos en clase. Entreguen una tabla con la cantidad de pedidos, el ingreso total y el ingreso promedio por pedido para cada tipo de día. ¿El mismo tipo de día queda de primero al comparar el total y el promedio? Pueden usar los seis pedidos nuevos o juntarlos con los anteriores. Si usan todos, expliquen qué efecto tiene comparar grupos con distinta cantidad de pedidos.\n\n\nClase 5 · Festival · Frecuencia y demora típica\nDescargar en R: Filas en el festival\nA partir del ejemplo del festival, haga una tabla por hora con llegadas, mediana de espera y proporción de esperas mayores a 15 minutos. Conserve horas con al menos dos llegadas. Explique qué mediría para decidir dónde abrir otra fila.\n\n\nClase 4 · Examen parcial\nReclamos de una tienda\nDescargar plantilla en R. Examen parcial\nAgregue «DEVOLUCION por el cobro» y «Mejor atención» a los comentarios del ejemplo. Vuelva a limpiar el texto y cuente cuántos comentarios mencionan dos o más temas y cuántos no mencionan ninguno. Dé un ejemplo de algo que una búsqueda por palabras podría pasar por alto.\n\n\nClase 6 · Proyecto final\nLluvia y cobertura por estación\nDescargar plantilla en R. Proyecto final\nAgregue abril a la tabla, con 0 mm para Cartago y 20 mm para Paraíso. Pase los meses a filas y haga un resumen por estación: cuántos meses tienen dato, cuántos no y cuánto suman las mediciones que sí se registraron. Al final, vuelva a poner los meses en columnas. Explique qué hay que tomar en cuenta al comparar estaciones cuando en una se midieron menos meses."
+  },
+  {
+    "objectID": "diapositivas-clase-1.html#cómo-se-reparte-la-clase",
+    "href": "diapositivas-clase-1.html#cómo-se-reparte-la-clase",
+    "title": "Clase 1. Tipos de datos, objetos y vectores",
+    "section": "Cómo se reparte la clase",
+    "text": "Cómo se reparte la clase\n\n\n\nMinutos\nQué vamos a hacer\n\n\n\n\n0–40\nCorrer instrucciones y guardar un script\n\n\n40–75\nDistinguir números, texto y valores lógicos\n\n\n75–85\nRecreo de 10 minutos\n\n\n85–135\nCalcular con vectores y revisar los datos que faltan\n\n\n135–150\nComentar las respuestas"
+  },
+  {
+    "objectID": "diapositivas-clase-1.html#para-qué-usamos-r",
+    "href": "diapositivas-clase-1.html#para-qué-usamos-r",
+    "title": "Clase 1. Tipos de datos, objetos y vectores",
+    "section": "¿Para qué usamos R?",
+    "text": "¿Para qué usamos R?\n\nEn la consola podemos probar una instrucción y ver el resultado.\nEn un script guardamos los pasos para volver a correrlos después.\nAbran File → New File → R Script. Para correr una línea, usen Ctrl + Enter o Cmd + Enter en Mac.\n\nSi revisamos las ventas de una soda todos los meses, ¿qué ventaja tiene guardar el código?"
+  },
+  {
+    "objectID": "diapositivas-clase-1.html#del-precio-de-un-café-al-costo-de-dos",
+    "href": "diapositivas-clase-1.html#del-precio-de-un-café-al-costo-de-dos",
+    "title": "Clase 1. Tipos de datos, objetos y vectores",
+    "section": "Del precio de un café al costo de dos",
+    "text": "Del precio de un café al costo de dos\nprecio_cafe &lt;- 1500  # Guarda el precio con un nombre.\nprecio_cafe          # Muestra el valor que quedó guardado.\nprecio_cafe * 2      # Usa ese valor para calcular el costo.\nR muestra 3000 para dos cafés. Guarden el archivo como primer_script.R. Si vuelven a abrirlo, corran la primera línea antes de usar precio_cafe."
+  },
+  {
+    "objectID": "diapositivas-clase-1.html#en-parejas-abran-y-corran-su-propio-script",
+    "href": "diapositivas-clase-1.html#en-parejas-abran-y-corran-su-propio-script",
+    "title": "Clase 1. Tipos de datos, objetos y vectores",
+    "section": "En parejas: abran y corran su propio script",
+    "text": "En parejas: abran y corran su propio script\n\nGuarden un precio de ₡1 800 y calculen el costo de tres cafés.\nGuarden el número de cafés en unidades y hagan la cuenta con los dos nombres.\nCambien el precio a ₡1 600. Digan cuánto esperan que salga antes de correr el código.\nGuarden el archivo, ciérrenlo y ábranlo de nuevo. ¿Qué línea guarda un valor y cuál hace la cuenta?"
+  },
+  {
+    "objectID": "diapositivas-clase-1.html#estos-valores-tienen-el-mismo-tipo",
+    "href": "diapositivas-clase-1.html#estos-valores-tienen-el-mismo-tipo",
+    "title": "Clase 1. Tipos de datos, objetos y vectores",
+    "section": "¿Estos valores tienen el mismo tipo?",
+    "text": "¿Estos valores tienen el mismo tipo?\nprecio &lt;- 1500\nunidades &lt;- 3L\nproducto &lt;- \"Café\"\ndisponible &lt;- TRUE\n\ntypeof(precio)\ntypeof(unidades)\ntypeof(producto)\ntypeof(disponible)\n\n\n\nValor\nTipo que muestra R\n\n\n\n\n1500 / 3L\ndouble / integer\n\n\n\"Café\" / TRUE\ncharacter / logical"
+  },
+  {
+    "objectID": "diapositivas-clase-1.html#las-comillas-sí-hacen-diferencia",
+    "href": "diapositivas-clase-1.html#las-comillas-sí-hacen-diferencia",
+    "title": "Clase 1. Tipos de datos, objetos y vectores",
+    "section": "Las comillas sí hacen diferencia",
+    "text": "Las comillas sí hacen diferencia\ntypeof(\"1500\")            # Texto\nas.numeric(\"1500\")        # Lo convierte a número.\nmezcla &lt;- c(1, \"dos\")     # Un vector tiene un solo tipo.\ntypeof(mezcla)            # R convirtió el 1 en texto.\n¿Qué pasaría si intentaran calcular el costo con el precio guardado como texto?"
+  },
+  {
+    "objectID": "diapositivas-clase-1.html#en-parejas-comprueben-los-tipos",
+    "href": "diapositivas-clase-1.html#en-parejas-comprueben-los-tipos",
+    "title": "Clase 1. Tipos de datos, objetos y vectores",
+    "section": "En parejas: comprueben los tipos",
+    "text": "En parejas: comprueben los tipos\n\nDigan qué tipo esperan para 1500, 3L, \"1500\" y TRUE.\nComprueben cada respuesta con typeof().\nConviertan \"1500\" con as.numeric() y vuelvan a revisar el tipo.\nPrueben c(1500, \"1500\"). Expliquen qué precio usarían para multiplicar y por qué."
+  },
+  {
+    "objectID": "diapositivas-clase-1.html#recreo-10-minutos",
+    "href": "diapositivas-clase-1.html#recreo-10-minutos",
+    "title": "Clase 1. Tipos de datos, objetos y vectores",
+    "section": "Recreo · 10 minutos",
+    "text": "Recreo · 10 minutos\nAl volver, vamos a calcular un promedio con un dato que falta."
+  },
+  {
+    "objectID": "diapositivas-clase-1.html#cinco-respuestas-en-un-vector",
+    "href": "diapositivas-clase-1.html#cinco-respuestas-en-un-vector",
+    "title": "Clase 1. Tipos de datos, objetos y vectores",
+    "section": "Cinco respuestas en un vector",
+    "text": "Cinco respuestas en un vector\nconsumo &lt;- c(2, 3, 1, 4, NA)\nlength(consumo)        # Cuenta todas las posiciones.\nis.na(consumo)        # Marca la posición que tiene NA.\nsum(!is.na(consumo))  # Cuenta las respuestas que sí tenemos.\nCada número es la cantidad de tazas que tomó una persona. Hay 5 posiciones y 4 respuestas conocidas. NA indica que esa persona no tiene un dato registrado."
+  },
+  {
+    "objectID": "diapositivas-clase-1.html#qué-datos-entran-en-el-promedio",
+    "href": "diapositivas-clase-1.html#qué-datos-entran-en-el-promedio",
+    "title": "Clase 1. Tipos de datos, objetos y vectores",
+    "section": "¿Qué datos entran en el promedio?",
+    "text": "¿Qué datos entran en el promedio?\nmean(consumo)\nmean(consumo, na.rm = TRUE)\nEl primer cálculo devuelve NA. El segundo da 2,5 tazas, usando las cuatro respuestas conocidas. na.rm = TRUE deja ese dato fuera del cálculo. El vector sigue teniendo cinco posiciones."
+  },
+  {
+    "objectID": "diapositivas-clase-1.html#en-parejas-un-viaje-con-un-dato-pendiente",
+    "href": "diapositivas-clase-1.html#en-parejas-un-viaje-con-un-dato-pendiente",
+    "title": "Clase 1. Tipos de datos, objetos y vectores",
+    "section": "En parejas: un viaje con un dato pendiente",
+    "text": "En parejas: un viaje con un dato pendiente\n\nCreen viajes &lt;- c(2, NA, 4, 6) y cuenten sus posiciones.\nUbiquen el NA y cuenten los valores que sí están.\nCalculen el promedio con y sin na.rm = TRUE.\nCreen otro vector con cero en lugar de NA. Comparen y expliquen cuándo tendría sentido registrar cero."
+  },
+  {
+    "objectID": "diapositivas-clase-1.html#para-después-de-clase",
+    "href": "diapositivas-clase-1.html#para-después-de-clase",
+    "title": "Clase 1. Tipos de datos, objetos y vectores",
+    "section": "Para después de clase",
+    "text": "Para después de clase\n\nClase 1, con los ejemplos completos\nPrueba corta I, para resolver de forma individual."
+  },
+  {
+    "objectID": "diapositivas-2.html#agenda-150-minutos",
+    "href": "diapositivas-2.html#agenda-150-minutos",
+    "title": "Clase 5. Analizando datos: los vuelos",
+    "section": "Agenda · 150 minutos",
+    "text": "Agenda · 150 minutos\n\n\n\nMinutos\nActividad\n\n\n\n\n0–10\nPromedios a mano\n\n\n10–30\nCon el grupo, vuelos\n\n\n30–50\nCon el grupo, cafetería\n\n\n50–80\nRecreo de 30 minutos\n\n\n80–105\nPráctica · filtros de cafetería\n\n\n105–130\nPráctica · festival\n\n\n130–150\nRevisamos los resultados y salida individual"
+  },
+  {
+    "objectID": "diapositivas-2.html#qué-registra-una-fila-de-vuelos",
+    "href": "diapositivas-2.html#qué-registra-una-fila-de-vuelos",
+    "title": "Clase 5. Analizando datos: los vuelos",
+    "section": "¿Qué registra una fila de vuelos?",
+    "text": "¿Qué registra una fila de vuelos?\n\n\n\nIlustración generada\n\nUna fila = un vuelo.\n\norigin: aeropuerto de salida.\ncarrier: código de aerolínea.\ndep_delay: retraso de salida, en minutos.\n\n\nLa tabla nycflights13::flights reúne salidas desde Nueva York en 2013. ¿Cómo registrarían un vuelo que salió 5 minutos antes?"
+  },
+  {
+    "objectID": "diapositivas-2.html#con-cuál-aerolínea-viajarían",
+    "href": "diapositivas-2.html#con-cuál-aerolínea-viajarían",
+    "title": "Clase 5. Analizando datos: los vuelos",
+    "section": "¿Con cuál aerolínea viajarían?",
+    "text": "¿Con cuál aerolínea viajarían?\nUna aerolínea acumula 60 minutos en 2 vuelos. Otra acumula 100 minutos en 10 vuelos.\n\nCalculen los dos promedios.\n¿Qué cambia si solo miramos el total?\n¿Qué efecto tendría un vuelo que salió 5 minutos antes?\n\n\nPromedios de apertura: 30 y 10 minutos. Un retraso de −5 indica salida anticipada."
+  },
+  {
+    "objectID": "diapositivas-2.html#quedémonos-con-los-vuelos-que-tienen-dato",
+    "href": "diapositivas-2.html#quedémonos-con-los-vuelos-que-tienen-dato",
+    "title": "Clase 5. Analizando datos: los vuelos",
+    "section": "Quedémonos con los vuelos que tienen dato",
+    "text": "Quedémonos con los vuelos que tienen dato\nlibrary(dplyr)\n\nvuelos &lt;- nycflights13::flights\nhead(select(vuelos, carrier, origin, dep_delay)) # Vista de tres columnas\nsum(is.na(vuelos$dep_delay))\n\nvuelos_con_dato &lt;- vuelos |&gt;\n  filter(!is.na(dep_delay)) # Solo retrasos registrados\n¿Cuáles filas se excluyen y por qué?"
+  },
+  {
+    "objectID": "diapositivas-2.html#cuántos-vuelos-quedan-después-del-filtro",
+    "href": "diapositivas-2.html#cuántos-vuelos-quedan-después-del-filtro",
+    "title": "Clase 5. Analizando datos: los vuelos",
+    "section": "¿Cuántos vuelos quedan después del filtro?",
+    "text": "¿Cuántos vuelos quedan después del filtro?\nselect() deja a la vista estas tres columnas. Cada fila sigue siendo un vuelo.\n\n\n\nAerolínea\nOrigen\nRetraso (min)\n\n\n\n\nUA\nEWR\n2\n\n\nUA\nLGA\n4\n\n\nAA\nJFK\n2\n\n\n\nfilter(!is.na(dep_delay)) conserva 328 521 de 336 776 vuelos. Los 8 255 registros sin retraso informado quedan fuera del promedio."
+  },
+  {
+    "objectID": "diapositivas-2.html#saquemos-el-promedio-por-aerolínea",
+    "href": "diapositivas-2.html#saquemos-el-promedio-por-aerolínea",
+    "title": "Clase 5. Analizando datos: los vuelos",
+    "section": "Saquemos el promedio por aerolínea",
+    "text": "Saquemos el promedio por aerolínea\ntabla_retrasos &lt;- vuelos_con_dato |&gt;\n  group_by(carrier) |&gt; # Mismas filas, agrupadas por aerolínea\n  summarise(\n    vuelos_con_dato = n(), # Cuenta filas dentro de cada grupo\n    retraso_promedio_min = mean(dep_delay),\n    .groups = \"drop\"\n  ) |&gt;\n  arrange(desc(retraso_promedio_min)) # Orden de mayor a menor\n\nhead(tabla_retrasos, 5)\n¿Qué vuelos cuenta n()? ¿En qué unidad está el promedio?"
+  },
+  {
+    "objectID": "diapositivas-2.html#de-miles-de-vuelos-a-16-aerolíneas",
+    "href": "diapositivas-2.html#de-miles-de-vuelos-a-16-aerolíneas",
+    "title": "Clase 5. Analizando datos: los vuelos",
+    "section": "De miles de vuelos a 16 aerolíneas",
+    "text": "De miles de vuelos a 16 aerolíneas\ngroup_by(carrier) organiza las mismas 328 521 filas en 16 grupos. summarise() las reduce a 16 filas, una por aerolínea. arrange() cambia el orden.\n\n\n\nAerolínea\nVuelos con dato\nPromedio (min)\n\n\n\n\nF9\n682\n20,2\n\n\nEV\n51 356\n20,0\n\n\nYV\n545\n19,0\n\n\n\nF9 ocupa el primer puesto. ¿Cuántos vuelos respaldan esa media?"
+  },
+  {
+    "objectID": "diapositivas-2.html#en-parejas-comparemos-dos-aerolíneas",
+    "href": "diapositivas-2.html#en-parejas-comparemos-dos-aerolíneas",
+    "title": "Clase 5. Analizando datos: los vuelos",
+    "section": "En parejas: comparemos dos aerolíneas",
+    "text": "En parejas: comparemos dos aerolíneas\nUsen las dos primeras filas del resumen. Lean el atraso promedio y cuántos vuelos se usaron en cada caso. ¿Qué se perdería si quitáramos el conteo de la tabla?"
+  },
+  {
+    "objectID": "diapositivas-2.html#armemos-la-tabla-de-pedidos",
+    "href": "diapositivas-2.html#armemos-la-tabla-de-pedidos",
+    "title": "Clase 5. Analizando datos: los vuelos",
+    "section": "Armemos la tabla de pedidos",
+    "text": "Armemos la tabla de pedidos\nlibrary(dplyr)\nlibrary(lubridate)\nlibrary(stringr)\n\n# Cada línea de datos representa un pedido ficticio.\npedidos &lt;- tribble(\n  ~fecha_hora,       ~producto,       ~unidades, ~precio_crc,\n  \"2026-11-02 08:15\", \" Café \",               2,        1000,\n  \"2026-11-02 09:10\", \"CAFÉ\",                 1,        1000,\n  \"2026-11-02 12:20\", \"Almuerzo\",             2,        3500,\n  \"2026-11-02 13:05\", \" ALMUERZO \",           1,        3500,\n  \"2026-11-03 08:40\", \"café\",                 3,        1000,\n  \"2026-11-03 12:10\", \"Almuerzo\",             1,        3500,\n  \"2026-11-03 15:30\", \"Repostería\",           2,        1500,\n  \"2026-11-03 16:00\", \" repostería \",         1,        1500\n)\n¿Qué diferencias observan entre los nombres que describen el mismo producto?"
+  },
+  {
+    "objectID": "diapositivas-2.html#a-qué-turno-corresponde-cada-pedido",
+    "href": "diapositivas-2.html#a-qué-turno-corresponde-cada-pedido",
+    "title": "Clase 5. Analizando datos: los vuelos",
+    "section": "¿A qué turno corresponde cada pedido?",
+    "text": "¿A qué turno corresponde cada pedido?\npedidos_limpios &lt;- pedidos |&gt;\n  mutate(\n    producto = str_to_lower(str_squish(producto), locale = \"es\"),\n    fecha_hora = ymd_hm(fecha_hora, tz = \"America/Costa_Rica\"), # Texto a fecha\n    hora = hour(fecha_hora),\n    turno = case_when( # Usa la primera condición verdadera.\n      hora &lt; 12 ~ \"Mañana\",\n      hora &lt; 14 ~ \"Mediodía\",\n      TRUE ~ \"Tarde\"\n    ),\n    ingreso_crc = unidades * precio_crc # Ingreso de este pedido\n  )\n¿En qué turno cae un pedido a las 12:00?"
+  },
+  {
+    "objectID": "diapositivas-2.html#veamos-cómo-queda-un-pedido",
+    "href": "diapositivas-2.html#veamos-cómo-queda-un-pedido",
+    "title": "Clase 5. Analizando datos: los vuelos",
+    "section": "Veamos cómo queda un pedido",
+    "text": "Veamos cómo queda un pedido\n\n\n\nCampo\nEntrada\nResultado\n\n\n\n\nProducto\n« Café »\ncafé\n\n\nFecha y hora\n«2026-11-02 08:15»\nFecha y hora de Costa Rica\n\n\nHora y turno\nSe extraen de la fecha y hora\n8, Mañana\n\n\nIngreso\n2 unidades × ₡1 000\n₡2 000\n\n\n\nmutate() conserva los 8 pedidos. El siguiente resumen los reduce a 3 filas, una por turno."
+  },
+  {
+    "objectID": "diapositivas-2.html#contemos-los-pedidos-y-sumemos-los-ingresos",
+    "href": "diapositivas-2.html#contemos-los-pedidos-y-sumemos-los-ingresos",
+    "title": "Clase 5. Analizando datos: los vuelos",
+    "section": "Contemos los pedidos y sumemos los ingresos",
+    "text": "Contemos los pedidos y sumemos los ingresos\nturnos &lt;- pedidos_limpios |&gt;\n  group_by(turno) |&gt; # El resumen tendrá una fila por turno.\n  summarise(\n    pedidos = n(), # Cuenta pedidos.\n    unidades = sum(unidades), # Suma artículos vendidos.\n    ingresos_crc = sum(ingreso_crc),\n    .groups = \"drop\"\n  ) |&gt;\n  arrange(desc(ingresos_crc))\n\nturnos\n¿Por qué contamos filas para pedidos y sumamos para unidades?"
+  },
+  {
+    "objectID": "diapositivas-2.html#qué-turnos-requieren-más-personal",
+    "href": "diapositivas-2.html#qué-turnos-requieren-más-personal",
+    "title": "Clase 5. Analizando datos: los vuelos",
+    "section": "¿Qué turnos requieren más personal?",
+    "text": "¿Qué turnos requieren más personal?\n\n\n\nTurno\nPedidos\nUnidades\nIngresos\n\n\n\n\nMediodía\n3\n4\n₡14 000\n\n\nMañana\n3\n6\n₡6 000\n\n\nTarde\n2\n3\n₡4 500\n\n\n\n¿Qué dato pedirían para decidir cuántas personas hacen falta?"
+  },
+  {
+    "objectID": "diapositivas-2.html#en-parejas-probemos-un-pedido-nuevo",
+    "href": "diapositivas-2.html#en-parejas-probemos-un-pedido-nuevo",
+    "title": "Clase 5. Analizando datos: los vuelos",
+    "section": "En parejas: probemos un pedido nuevo",
+    "text": "En parejas: probemos un pedido nuevo\nImaginen un pedido de dos almuerzos a las 12:30. Digan en qué turno entraría y cómo calcularían su ingreso. Revisen su respuesta con pedidos_limpios y el precio del almuerzo."
+  },
+  {
+    "objectID": "diapositivas-2.html#recreo-30-minutos",
+    "href": "diapositivas-2.html#recreo-30-minutos",
+    "title": "Clase 5. Analizando datos: los vuelos",
+    "section": "Recreo · 30 minutos",
+    "text": "Recreo · 30 minutos\nCuando volvamos del recreo, abran el código de la cafetería del campus."
+  },
+  {
+    "objectID": "diapositivas-2.html#en-parejas-filtro-por-pedido-o-por-turno",
+    "href": "diapositivas-2.html#en-parejas-filtro-por-pedido-o-por-turno",
+    "title": "Clase 5. Analizando datos: los vuelos",
+    "section": "En parejas: ¿filtro por pedido o por turno?",
+    "text": "En parejas: ¿filtro por pedido o por turno?\n25 minutos. Trabajen con pedidos_limpios y turnos del caso de cafetería.\n\nFiltren café antes de las 9 a. m.\nSeleccionen café o repostería con al menos dos unidades.\nApliquen el umbral de ₡6 000 a pedidos individuales y después a los totales por turno.\n\nCompartan qué representa una fila en los dos resultados del último paso."
+  },
+  {
+    "objectID": "diapositivas-2.html#en-parejas-cuánto-hay-que-esperar-en-el-festival",
+    "href": "diapositivas-2.html#en-parejas-cuánto-hay-que-esperar-en-el-festival",
+    "title": "Clase 5. Analizando datos: los vuelos",
+    "section": "En parejas: ¿cuánto hay que esperar en el festival?",
+    "text": "En parejas: ¿cuánto hay que esperar en el festival?\n15 minutos (105–120). Ejecuten la tabla de filas en un festival.\n\nCuenten todas las llegadas por hora.\nCalculen la proporción que esperó más de 15 minutos.\nComparen la hora que tiene más esperas largas con la de mayor proporción.\n\nCompartan el conteo y el denominador de cada hora."
+  },
+  {
+    "objectID": "diapositivas-2.html#clase-5-práctica-de-10-minutos.-qué-cambia-al-incluir-exactamente-15-minutos",
+    "href": "diapositivas-2.html#clase-5-práctica-de-10-minutos.-qué-cambia-al-incluir-exactamente-15-minutos",
+    "title": "Clase 5. Analizando datos: los vuelos",
+    "section": "Clase 5 · Práctica de 10 minutos. ¿Qué cambia al incluir exactamente 15 minutos?",
+    "text": "Clase 5 · Práctica de 10 minutos. ¿Qué cambia al incluir exactamente 15 minutos?\nEn parejas, del minuto 120 al 130. Usen la tabla festival con los tiempos de espera.\nDescargar en R la práctica de la clase 5.\n\n2 min. Revisen festival y localicen la espera de exactamente 15 minutos.\n3 min. Agrupen por hora. Cuenten todas las llegadas y cuántas esperas cumplen cada umbral: &gt; 15 y &gt;= 15.\n3 min. Calculen ambas proporciones usando como denominador todas las llegadas de cada hora.\n2 min. Identifiquen la hora donde cambia la proporción y expliquen qué registro lo causa.\n\nEntreguen la tabla con los conteos y las proporciones. En una oración, expliquen qué cambió al incluir las esperas de 15 minutos."
+  },
+  {
+    "objectID": "diapositivas-2.html#para-cerrar",
+    "href": "diapositivas-2.html#para-cerrar",
+    "title": "Clase 5. Analizando datos: los vuelos",
+    "section": "Para cerrar",
+    "text": "Para cerrar\n¿Dónde colocarían un filtro para conservar aerolíneas con al menos 100 vuelos con dato?\nExpliquen la diferencia entre n() y mean(dep_delay) en una fila de esa tabla."
+  },
+  {
+    "objectID": "diapositivas-2.html#trabajo-grupal-ii",
+    "href": "diapositivas-2.html#trabajo-grupal-ii",
+    "title": "Clase 5. Analizando datos: los vuelos",
+    "section": "Trabajo grupal II",
+    "text": "Trabajo grupal II\nCafetería en días hábiles y fin de semana\nDescargar plantilla en R. Trabajo grupal II\nDescargar en R: Filas en el festival\nAgreguen tres pedidos del viernes y tres del sábado. Incluyan variantes de un nombre y limpien el texto. Usen wday() con week_start = 1.\nEntreguen un script, la tabla de pedidos e ingresos por tipo de día y dos oraciones que comparen el ingreso total con el ingreso promedio por pedido.\nInstrucciones y criterios de evaluación · Tarea alternativa sobre el festival"
+  },
+  {
+    "objectID": "diapositivas-2.html#materiales-de-la-clase",
+    "href": "diapositivas-2.html#materiales-de-la-clase",
+    "title": "Clase 5. Analizando datos: los vuelos",
+    "section": "Materiales de la clase",
+    "text": "Materiales de la clase\nHorario, ejercicios y tarea · Laboratorio tidyverse"
+  },
+  {
+    "objectID": "diapositivas-0.html#agenda-150-minutos",
+    "href": "diapositivas-0.html#agenda-150-minutos",
+    "title": "Clase 3. Primeros pasos con dplyr",
+    "section": "Agenda · 150 minutos",
+    "text": "Agenda · 150 minutos\n\n\n\n\n\n\n\nMinutos\nActividad\n\n\n\n\n0–10\nPara empezar · qué es dplyr y cómo distinguir tres verbos\n\n\n10–25\nCon el grupo, inspeccionar la tabla de Star Wars\n\n\n25–40\nCon el grupo, seleccionar columnas, filtrar filas y encadenar pasos con |&gt;\n\n\n40–70\nRecreo de 30 minutos\n\n\n70–80\nLeer y guardar un CSV\n\n\n80–100\nCon el grupo, crear columnas, agrupar, resumir y filtrar grupos\n\n\n100–135\nTrabajo en parejas · feria de videojuegos\n\n\n135–145\nRevisamos los resultados · comparar los resultados\n\n\n145–150\nCierre · dónde poner cada filtro"
+  },
+  {
+    "objectID": "diapositivas-0.html#qué-es-dplyr",
+    "href": "diapositivas-0.html#qué-es-dplyr",
+    "title": "Clase 3. Primeros pasos con dplyr",
+    "section": "¿Qué es dplyr?",
+    "text": "¿Qué es dplyr?\ndplyr es un paquete de R para transformar y resumir tablas.\n\nUna fila representa una observación, por ejemplo, un personaje.\nUna columna guarda una variable, por ejemplo, la estatura.\nCada función realiza una acción sobre la tabla. Por eso las llamamos verbos."
+  },
+  {
+    "objectID": "diapositivas-0.html#tres-verbos-para-empezar",
+    "href": "diapositivas-0.html#tres-verbos-para-empezar",
+    "title": "Clase 3. Primeros pasos con dplyr",
+    "section": "Tres verbos para empezar",
+    "text": "Tres verbos para empezar\n\n\n\nVerbo\nPregunta\nEfecto\n\n\n\n\nfilter()\n¿Qué filas cumplen la condición?\nConserva filas.\n\n\nselect()\n¿Qué columnas quiero ver?\nConserva columnas.\n\n\narrange()\n¿En qué orden quiero ver los datos?\nReordena filas.\n\n\n\nPredigan. Para ver solo los droides, ¿qué verbo usarían? ¿Y para poner primero al más alto?"
+  },
+  {
+    "objectID": "diapositivas-0.html#una-tabla-de-tres-personajes",
+    "href": "diapositivas-0.html#una-tabla-de-tres-personajes",
+    "title": "Clase 3. Primeros pasos con dplyr",
+    "section": "Una tabla de tres personajes",
+    "text": "Una tabla de tres personajes\nlibrary(dplyr)\n\nejemplo &lt;- data.frame(\n  nombre = c(\"Luke Skywalker\", \"R2-D2\", \"C-3PO\"),\n  especie = c(\"Humano\", \"Droide\", \"Droide\"),\n  altura_cm = c(172, 96, 167)\n)\nejemplo\n¿Cuántas filas y columnas tiene? ¿En qué orden aparecen?"
+  },
+  {
+    "objectID": "diapositivas-0.html#tres-operaciones-sobre-la-misma-tabla",
+    "href": "diapositivas-0.html#tres-operaciones-sobre-la-misma-tabla",
+    "title": "Clase 3. Primeros pasos con dplyr",
+    "section": "Tres operaciones sobre la misma tabla",
+    "text": "Tres operaciones sobre la misma tabla\nfilter(ejemplo, altura_cm &gt;= 150)  # Luke y C-3PO\nselect(ejemplo, nombre, altura_cm) # Tres filas y dos columnas\narrange(ejemplo, altura_cm)       # R2-D2, C-3PO, Luke\nEn cada línea volvemos a usar ejemplo. ¿Qué cambiaría al ordenar con desc(altura_cm)?"
+  },
+  {
+    "objectID": "diapositivas-0.html#mutate-agrega-altura-en-metros",
+    "href": "diapositivas-0.html#mutate-agrega-altura-en-metros",
+    "title": "Clase 3. Primeros pasos con dplyr",
+    "section": "1. mutate() agrega altura en metros",
+    "text": "1. mutate() agrega altura en metros\nSeguimos con tres personajes y ahora hay cuatro columnas.\nejemplo_m &lt;- ejemplo |&gt;\n  mutate(altura_m = altura_cm / 100)  # 100 cm equivalen a 1 m.\n\nejemplo_m\n\n\n\nnombre\nespecie\naltura_cm\naltura_m\n\n\n\n\nLuke Skywalker\nHumano\n172\n1,72\n\n\nR2-D2\nDroide\n96\n0,96\n\n\nC-3PO\nDroide\n167\n1,67"
+  },
+  {
+    "objectID": "diapositivas-0.html#group_by-organiza-las-filas",
+    "href": "diapositivas-0.html#group_by-organiza-las-filas",
+    "title": "Clase 3. Primeros pasos con dplyr",
+    "section": "2. group_by() organiza las filas",
+    "text": "2. group_by() organiza las filas\nR indica dos grupos. La tabla conserva tres filas y sus valores.\npor_especie &lt;- ejemplo_m |&gt;\n  group_by(especie)  # Los cálculos posteriores se harán por especie.\n\npor_especie\n\n\n\nGrupo\nFilas que reúne\n\n\n\n\nDroide\nR2-D2 y C-3PO\n\n\nHumano\nLuke Skywalker"
+  },
+  {
+    "objectID": "diapositivas-0.html#summarise-calcula-por-especie",
+    "href": "diapositivas-0.html#summarise-calcula-por-especie",
+    "title": "Clase 3. Primeros pasos con dplyr",
+    "section": "3. summarise() calcula por especie",
+    "text": "3. summarise() calcula por especie\nEl resultado tiene dos filas, una por especie.\nresumen_especies &lt;- por_especie |&gt;\n  summarise(\n    personajes = n(),                      # Filas del grupo\n    altura_promedio_m = mean(altura_m),     # Media del grupo\n    .groups = \"drop\"\n  )\nresumen_especies\n\n\n\nespecie\npersonajes\naltura_promedio_m\n\n\n\n\nDroide\n2\n1,315\n\n\nHumano\n1\n1,72"
+  },
+  {
+    "objectID": "diapositivas-0.html#en-parejas-escojamos-y-ordenemos-droides",
+    "href": "diapositivas-0.html#en-parejas-escojamos-y-ordenemos-droides",
+    "title": "Clase 3. Primeros pasos con dplyr",
+    "section": "En parejas: escojamos y ordenemos droides",
+    "text": "En parejas: escojamos y ordenemos droides\nEn ejemplo, dejen solo los droides y ordénenlos del más alto al más bajo. Expliquen cuál función escoge las filas y cuál cambia el orden."
+  },
+  {
+    "objectID": "diapositivas-0.html#qué-es-una-fila",
+    "href": "diapositivas-0.html#qué-es-una-fila",
+    "title": "Clase 3. Primeros pasos con dplyr",
+    "section": "¿Qué es una fila?",
+    "text": "¿Qué es una fila?\n\n\n\nPersonaje\nEspecie\nEstatura\n\n\n\n\nLuke Skywalker\nHuman\n172 cm\n\n\nR2-D2\nDroid\n96 cm\n\n\n\n¿Qué representa una fila? ¿Qué columnas permiten calcular un promedio?"
+  },
+  {
+    "objectID": "diapositivas-0.html#abramos-la-tabla-de-star-wars",
+    "href": "diapositivas-0.html#abramos-la-tabla-de-star-wars",
+    "title": "Clase 3. Primeros pasos con dplyr",
+    "section": "Abramos la tabla de Star Wars",
+    "text": "Abramos la tabla de Star Wars\nlibrary(dplyr)\n\npersonajes &lt;- dplyr::starwars\n\nhead(personajes)\ndim(personajes)\nnames(personajes)\nglimpse(personajes)\n¿Qué columna usarían para comparar estaturas?"
+  },
+  {
+    "objectID": "diapositivas-0.html#en-parejas-revisemos-la-tabla-de-star-wars",
+    "href": "diapositivas-0.html#en-parejas-revisemos-la-tabla-de-star-wars",
+    "title": "Clase 3. Primeros pasos con dplyr",
+    "section": "En parejas: revisemos la tabla de Star Wars",
+    "text": "En parejas: revisemos la tabla de Star Wars\nCorran dim(personajes) y revisen las columnas name, height y species. Anoten qué representa una fila y en qué unidad está height."
+  },
+  {
+    "objectID": "diapositivas-0.html#escojamos-filas-y-columnas",
+    "href": "diapositivas-0.html#escojamos-filas-y-columnas",
+    "title": "Clase 3. Primeros pasos con dplyr",
+    "section": "Escojamos filas y columnas",
+    "text": "Escojamos filas y columnas\npersonajes |&gt;\n  filter(!is.na(height), height &gt;= 170,\n         species %in% c(\"Human\", \"Droid\")) |&gt;\n  select(name, species, height) |&gt;\n  arrange(desc(height), name)\n¿Qué se modifica en cada paso: las filas, las columnas o el orden?"
+  },
+  {
+    "objectID": "diapositivas-0.html#qué-cambia-con-cada-función",
+    "href": "diapositivas-0.html#qué-cambia-con-cada-función",
+    "title": "Clase 3. Primeros pasos con dplyr",
+    "section": "¿Qué cambia con cada función?",
+    "text": "¿Qué cambia con cada función?\n\n\n\nVerbo\nCambia principalmente\n\n\n\n\nfilter()\nQué filas quedan\n\n\nselect()\nQué columnas se muestran\n\n\narrange()\nEn qué orden aparecen las filas\n\n\n\nSigan a Luke y a R2-D2. ¿Quién sigue en la tabla después de pedir una estatura de al menos 170 cm?"
+  },
+  {
+    "objectID": "diapositivas-0.html#dos-maneras-de-hacer-lo-mismo",
+    "href": "diapositivas-0.html#dos-maneras-de-hacer-lo-mismo",
+    "title": "Clase 3. Primeros pasos con dplyr",
+    "section": "Dos maneras de hacer lo mismo",
+    "text": "Dos maneras de hacer lo mismo\naltos &lt;- filter(personajes, !is.na(height), height &gt;= 170)\ncolumnas &lt;- select(altos, name, species, height)\nordenados &lt;- arrange(columnas, desc(height), name)\n\ncon_pipe &lt;- personajes |&gt;\n  filter(!is.na(height), height &gt;= 170) |&gt;\n  select(name, species, height) |&gt;\n  arrange(desc(height), name)\n\nidentical(ordenados, con_pipe)\n¿Qué debería devolver identical()?"
+  },
+  {
+    "objectID": "diapositivas-0.html#en-parejas-probemos-otro-filtro-y-otro-orden",
+    "href": "diapositivas-0.html#en-parejas-probemos-otro-filtro-y-otro-orden",
+    "title": "Clase 3. Primeros pasos con dplyr",
+    "section": "En parejas: probemos otro filtro y otro orden",
+    "text": "En parejas: probemos otro filtro y otro orden\n\nCambien la estatura mínima de 170 a 180 cm. ¿Cuántas filas quedan?\nOrdenen de menor a mayor. ¿Qué cambia en el resultado?"
+  },
+  {
+    "objectID": "diapositivas-0.html#recreo-30-minutos",
+    "href": "diapositivas-0.html#recreo-30-minutos",
+    "title": "Clase 3. Primeros pasos con dplyr",
+    "section": "Recreo · 30 minutos",
+    "text": "Recreo · 30 minutos\nCuando volvamos, vamos a abrir un CSV de ventas y guardar una copia con los ingresos."
+  },
+  {
+    "objectID": "diapositivas-0.html#abramos-el-archivo-de-ventas",
+    "href": "diapositivas-0.html#abramos-el-archivo-de-ventas",
+    "title": "Clase 3. Primeros pasos con dplyr",
+    "section": "Abramos el archivo de ventas",
+    "text": "Abramos el archivo de ventas\nDescargar el CSV. Guárdenlo en la carpeta que muestra getwd().\ngetwd()\nfile.exists(\"ventas-clase-3.csv\")\nventas &lt;- read.csv(\"ventas-clase-3.csv\", encoding = \"UTF-8\")\nhead(ventas)\nstr(ventas)\n¿Cuántas ventas hay? ¿Qué columnas ocupamos para calcular el ingreso?"
+  },
+  {
+    "objectID": "diapositivas-0.html#guardemos-una-copia-con-los-ingresos",
+    "href": "diapositivas-0.html#guardemos-una-copia-con-los-ingresos",
+    "title": "Clase 3. Primeros pasos con dplyr",
+    "section": "Guardemos una copia con los ingresos",
+    "text": "Guardemos una copia con los ingresos\nventas$ingreso_crc &lt;- ventas$unidades * ventas$precio_crc\nwrite.csv(ventas, \"ventas-con-ingresos.csv\",\n          row.names = FALSE, fileEncoding = \"UTF-8\")\n\nventas_guardadas &lt;- read.csv(\"ventas-con-ingresos.csv\", encoding = \"UTF-8\")\nventas_guardadas\nEl archivo nuevo tiene una columna más. ¿Cuánto se recibió en la primera venta?\nVer los cuatro pasos de la práctica"
+  },
+  {
+    "objectID": "diapositivas-0.html#en-parejas-revisemos-el-archivo-que-guardamos",
+    "href": "diapositivas-0.html#en-parejas-revisemos-el-archivo-que-guardamos",
+    "title": "Clase 3. Primeros pasos con dplyr",
+    "section": "En parejas: revisemos el archivo que guardamos",
+    "text": "En parejas: revisemos el archivo que guardamos\nAbran ventas-con-ingresos.csv con read.csv(). Confirmen que hay cuatro ventas y que la primera tiene ingreso_crc igual a 3000. ¿Qué columna nueva aparece?"
+  },
+  {
+    "objectID": "diapositivas-0.html#saquemos-un-promedio-por-especie",
+    "href": "diapositivas-0.html#saquemos-un-promedio-por-especie",
+    "title": "Clase 3. Primeros pasos con dplyr",
+    "section": "Saquemos un promedio por especie",
+    "text": "Saquemos un promedio por especie\nresumen &lt;- personajes |&gt;\n  filter(!is.na(species), !is.na(height)) |&gt;\n  mutate(altura_m = height / 100) |&gt;\n  group_by(species) |&gt;\n  summarise(\n    personajes = n(),\n    altura_promedio_m = mean(altura_m),\n    .groups = \"drop\"\n  ) |&gt;\n  filter(personajes &gt;= 3) |&gt;\n  arrange(desc(altura_promedio_m))\n\nresumen\n¿Qué representa cada fila al final?"
+  },
+  {
+    "objectID": "diapositivas-0.html#cuándo-deja-de-haber-una-fila-por-personaje",
+    "href": "diapositivas-0.html#cuándo-deja-de-haber-una-fila-por-personaje",
+    "title": "Clase 3. Primeros pasos con dplyr",
+    "section": "¿Cuándo deja de haber una fila por personaje?",
+    "text": "¿Cuándo deja de haber una fila por personaje?\n\nmutate() convierte 180 cm en 1,80 m y conserva la fila.\ngroup_by(species) organiza las filas para calcular por especie.\nsummarise() produce una fila por especie.\nEl filtro de tres observaciones usa el conteo recién calculado."
+  },
+  {
+    "objectID": "diapositivas-0.html#dos-filtros-dos-preguntas",
+    "href": "diapositivas-0.html#dos-filtros-dos-preguntas",
+    "title": "Clase 3. Primeros pasos con dplyr",
+    "section": "Dos filtros, dos preguntas",
+    "text": "Dos filtros, dos preguntas\n\nAntes de agrupar: ¿qué personajes tienen una estatura registrada?\nDespués de resumir: ¿qué especies tienen al menos tres estaturas registradas?\n\n¿Dónde pondrían un filtro para incluir solo humanos?"
+  },
+  {
+    "objectID": "diapositivas-0.html#en-parejas-ajustemos-el-mínimo-por-especie",
+    "href": "diapositivas-0.html#en-parejas-ajustemos-el-mínimo-por-especie",
+    "title": "Clase 3. Primeros pasos con dplyr",
+    "section": "En parejas: ajustemos el mínimo por especie",
+    "text": "En parejas: ajustemos el mínimo por especie\nEn el resumen, permitan especies con dos estaturas registradas en vez de tres. Comparen las tablas y expliquen por qué ese filtro va después de calcular n()."
+  },
+  {
+    "objectID": "diapositivas-0.html#en-parejas-feria-de-videojuegos",
+    "href": "diapositivas-0.html#en-parejas-feria-de-videojuegos",
+    "title": "Clase 3. Primeros pasos con dplyr",
+    "section": "En parejas: feria de videojuegos",
+    "text": "En parejas: feria de videojuegos\n25 minutos (100–125). Abran la práctica de la clase 3.\n\nCuenten las partidas del sábado con puntos registrados.\nFiltren las partidas del sábado de al menos 15 minutos con puntos registrados y ordénenlas por puntaje.\nCalculen puntos por minuto y su promedio por género. Conserven géneros con dos o más partidas elegibles.\nExpliquen por qué Acción aparece en un resultado y desaparece en el otro."
+  },
+  {
+    "objectID": "diapositivas-0.html#clase-3-práctica-de-10-minutos.-qué-cambia-si-exigimos-partidas-de-20-minutos",
+    "href": "diapositivas-0.html#clase-3-práctica-de-10-minutos.-qué-cambia-si-exigimos-partidas-de-20-minutos",
+    "title": "Clase 3. Primeros pasos con dplyr",
+    "section": "Clase 3 · Práctica de 10 minutos. ¿Qué cambia si exigimos partidas de 20 minutos?",
+    "text": "Clase 3 · Práctica de 10 minutos. ¿Qué cambia si exigimos partidas de 20 minutos?\nEn parejas, del minuto 125 al 135. Usen la tabla juegos de la feria.\nDescargar en R la práctica de la clase 3.\n\n2 min. Revisen juegos. Identifiquen las columnas de día, duración y puntos.\n3 min. Filtren partidas del sábado de al menos 20 minutos con puntos registrados.\n3 min. Cuenten las partidas elegibles por género y muestren esa tabla.\n2 min. Conserven los géneros con al menos dos partidas. Expliquen por qué queda o no queda alguna fila.\n\nEntreguen la tabla por género y una oración que explique el resultado final."
+  },
+  {
+    "objectID": "diapositivas-0.html#para-cerrar",
+    "href": "diapositivas-0.html#para-cerrar",
+    "title": "Clase 3. Primeros pasos con dplyr",
+    "section": "Para cerrar",
+    "text": "Para cerrar\n¿Dónde filtrarían partidas de al menos 15 minutos? ¿Dónde conservarían géneros con al menos dos partidas? Expliquen por qué."
+  },
+  {
+    "objectID": "diapositivas-0.html#prueba-corta-ii",
+    "href": "diapositivas-0.html#prueba-corta-ii",
+    "title": "Clase 3. Primeros pasos con dplyr",
+    "section": "Prueba corta II",
+    "text": "Prueba corta II\nConsumo de combustible de vehículos\nDescargar plantilla en R. Prueba corta II\nUse ggplot2::mpg para resolver los tres problemas.\n\nCompare el rendimiento en carretera por clase de vehículo en 2008.\nReste el rendimiento en ciudad del rendimiento en carretera y muestre las cinco mayores diferencias.\nCompare los SUV de 1999 y 2008 y guarde el resumen en CSV.\n\nEntregue el archivo de R, las tablas, sus interpretaciones y el CSV. Instrucciones y criterios de evaluación."
+  },
+  {
+    "objectID": "leccion-2.html",
+    "href": "leccion-2.html",
+    "title": "Clase 5. Analizando datos: los vuelos",
+    "section": "",
+    "text": "¿Qué aerolínea se atrasó más en promedio? Para empezar, imagine dos aerolíneas. Una suma 60 minutos de atraso en 2 vuelos y la otra suma 100 minutos en 10 vuelos. Saque los dos promedios. Luego repita la idea con vuelos que salieron de Nueva York en 2013. Si dep_delay es negativo, el vuelo salió antes de la hora prevista.\nVer las diapositivas."
+  },
+  {
+    "objectID": "leccion-2.html#agenda",
+    "href": "leccion-2.html#agenda",
+    "title": "Clase 5. Analizando datos: los vuelos",
+    "section": "Agenda",
+    "text": "Agenda\nLa clase dura dos horas y media. Los enlaces llevan al código y a las instrucciones de cada actividad.\n\n\n\n\n\n\n\n\nMinutos\nModalidad\nActividad\n\n\n\n\n0–10\nPara empezar\nCalculen los promedios de los dos grupos ficticios de vuelos y comparen sus tamaños.\n\n\n10–30\nCon el grupo\nVuelos. Filtre retrasos ausentes, agrupe por aerolínea y contraste el conteo con el promedio.\n\n\n30–50\nCon el grupo\nCafetería. Limpie nombres, interprete la fecha y hora, cree turnos y resuma pedidos e ingresos.\n\n\n50–80\nRecreo de 30 minutos\n\n\n\n80–105\nTrabajo en clase\nCafetería. Practiquen condiciones combinadas y comparen un filtro aplicado a pedidos con uno aplicado a turnos resumidos.\n\n\n105–130\nTrabajo en clase\nFestival. Calculen conteos y proporciones de esperas largas por hora. Marquen cuántas observaciones hay por hora.\n\n\n130–140\nRevisamos los resultados\nComparen la cafetería (pedidos frente a ingresos) con el festival (conteos frente a proporciones).\n\n\n140–150\nCierre individual\nIndiquen en qué punto aplicarían el umbral mínimo de un grupo y qué calculan n() y mean()."
+  },
+  {
+    "objectID": "leccion-2.html#qué-vamos-a-usar-en-clase",
+    "href": "leccion-2.html#qué-vamos-a-usar-en-clase",
+    "title": "Clase 5. Analizando datos: los vuelos",
+    "section": "Qué vamos a usar en clase",
+    "text": "Qué vamos a usar en clase\n\nLo vemos en clase. Cafetería del campus.\nLo hacen en parejas. Filtros de cafetería · Filas en un festival.\nPara practicar un poco más. Cartelera de cine · Torneo de fútbol · Reservas de tutorías · Entregas de un comercio · Asistencia al gimnasio."
+  },
+  {
+    "objectID": "leccion-2.html#saquemos-el-atraso-promedio-por-aerolínea",
+    "href": "leccion-2.html#saquemos-el-atraso-promedio-por-aerolínea",
+    "title": "Clase 5. Analizando datos: los vuelos",
+    "section": "Saquemos el atraso promedio por aerolínea",
+    "text": "Saquemos el atraso promedio por aerolínea\n\nCorra el código hasta el conteo de NA. ¿Qué representa una fila y en qué unidad se midió el atraso?\nAplique el filtro y use nrow() para ver cuántos vuelos quedaron.\nSaque el resumen. ¿Por qué ahora hay una fila por aerolínea? Lean la primera fila en voz alta e incluyan cuántos vuelos se usaron.\n\nlibrary(dplyr)\n\nvuelos &lt;- nycflights13::flights\nhead(select(vuelos, carrier, origin, dep_delay))\nsum(is.na(vuelos$dep_delay))\n\nvuelos_con_dato &lt;- vuelos |&gt;\n  filter(!is.na(dep_delay))\n\ntabla_retrasos &lt;- vuelos_con_dato |&gt;\n  group_by(carrier) |&gt;\n  summarise(\n    vuelos_con_dato = n(),\n    retraso_promedio_min = mean(dep_delay),\n    .groups = \"drop\"\n  ) |&gt;\n  arrange(desc(retraso_promedio_min))\n\nhead(tabla_retrasos, 5)\nSuponga que una aerolínea tiene tres valores de atraso: −5, 10 y NA. Al quitar el que no tiene dato quedan dos vuelos. Por eso n() da 2 y el promedio es de 2,5 minutos. En los datos completos hacemos ese cálculo por aerolínea y luego ordenamos los promedios. El conteo nos dice cuántos vuelos se usaron en cada uno.\nEn parejas. Miren las dos primeras aerolíneas del resumen. Comparen sus atrasos y cuántos vuelos tiene cada una. Explíquenle a su pareja cuál de las dos filas tiene más observaciones detrás del promedio."
+  },
+  {
+    "objectID": "leccion-2.html#clase-5-práctica-extra-con-los-vuelos-de-jfk",
+    "href": "leccion-2.html#clase-5-práctica-extra-con-los-vuelos-de-jfk",
+    "title": "Clase 5. Analizando datos: los vuelos",
+    "section": "Clase 5 · Práctica extra con los vuelos de JFK",
+    "text": "Clase 5 · Práctica extra con los vuelos de JFK\nDescargar la práctica de la clase 5.\n\nEn parejas, repitan el análisis únicamente para vuelos de JFK. Agreguen origin == \"JFK\" al filtro inicial.\nConserven las aerolíneas con al menos 100 vuelos con dato y muestren las cinco con mayor promedio. Decidan dónde va cada filtro y expliquen por qué.\nComparen la primera fila con la del ejemplo de todos los aeropuertos. Reporten código de aerolínea, promedio en minutos y número de vuelos.\nPara cerrar. Escriba qué calcula n() y qué calcula mean(dep_delay)."
+  },
+  {
+    "objectID": "leccion-2.html#clase-5-práctica-de-10-minutos.-qué-cambia-al-incluir-exactamente-15-minutos",
+    "href": "leccion-2.html#clase-5-práctica-de-10-minutos.-qué-cambia-al-incluir-exactamente-15-minutos",
+    "title": "Clase 5. Analizando datos: los vuelos",
+    "section": "Clase 5 · Práctica de 10 minutos. ¿Qué cambia al incluir exactamente 15 minutos?",
+    "text": "Clase 5 · Práctica de 10 minutos. ¿Qué cambia al incluir exactamente 15 minutos?\nEn parejas, del minuto 120 al 130. Usen la tabla festival con los tiempos de espera.\nDescargar en R la práctica de la clase 5.\n\n2 min. Revisen festival y localicen la espera de exactamente 15 minutos.\n3 min. Agrupen por hora. Cuenten todas las llegadas y cuántas esperas cumplen cada umbral: &gt; 15 y &gt;= 15.\n3 min. Calculen ambas proporciones usando como denominador todas las llegadas de cada hora.\n2 min. Identifiquen la hora donde cambia la proporción y expliquen qué registro lo causa.\n\nEntreguen la tabla con los conteos y las proporciones. En una oración, expliquen qué cambió al incluir las esperas de 15 minutos."
+  },
+  {
+    "objectID": "leccion-2.html#clase-5-trabajo-grupal-ii",
+    "href": "leccion-2.html#clase-5-trabajo-grupal-ii",
+    "title": "Clase 5. Analizando datos: los vuelos",
+    "section": "Clase 5 · Trabajo grupal II",
+    "text": "Clase 5 · Trabajo grupal II\nCafetería en días hábiles y fin de semana\nDescargar plantilla en R. Trabajo grupal II\nDescargar en R: Filas en el festival\nInstrucciones del Trabajo grupal II. Ahí pueden ver qué se entrega y cómo se reparten los 10 puntos. Como alternativa, el docente puede asignar Festival: frecuencia y demora típica."
+  },
+  {
+    "objectID": "leccion-2.html#clase-5-tarea-opcional-sobre-los-atrasos-de-vuelos",
+    "href": "leccion-2.html#clase-5-tarea-opcional-sobre-los-atrasos-de-vuelos",
+    "title": "Clase 5. Analizando datos: los vuelos",
+    "section": "Clase 5 · Tarea opcional sobre los atrasos de vuelos",
+    "text": "Clase 5 · Tarea opcional sobre los atrasos de vuelos\nDescargar en R: Retrasos de vuelos\nTiempo estimado: 40–50 minutos. Elija LGA o EWR. Compare por aerolínea el promedio y la mediana del retraso de salida, usando los vuelos con dato registrado, y conserve los grupos de al menos 100 vuelos. Entregue el script, una tabla con las cinco aerolíneas de mayor promedio y un párrafo que interprete el promedio y la mediana de la primera fila. Puede exportar la tabla con write.csv(tabla, \"retrasos.csv\", row.names = FALSE).\n\n\n\nCriterio\nPuntos\n\n\n\n\nFiltros y manejo de valores ausentes\n3\n\n\nTabla con conteo, promedio, mediana y orden correcto\n4\n\n\nInterpretación contextualizada\n3\n\n\nTotal\n10\n\n\n\nO’Reilly · Data Transformation"
+  },
+  {
+    "objectID": "leccion-0.html",
+    "href": "leccion-0.html",
+    "title": "Clase 3. Primeros pasos con dplyr",
+    "section": "",
+    "text": "Hoy vamos a trabajar con tablas en R. Primero usamos personajes de Star Wars para escoger filas y columnas, ordenar datos y pasar de un paso al siguiente con |&gt;. Después practicamos con datos inventados de una feria de videojuegos. Para la tarea usamos datos de consumo de combustible.\nVer las diapositivas · Descargar la práctica de la clase 3"
+  },
+  {
+    "objectID": "leccion-0.html#agenda-de-150-minutos",
+    "href": "leccion-0.html#agenda-de-150-minutos",
+    "title": "Clase 3. Primeros pasos con dplyr",
+    "section": "Agenda de 150 minutos",
+    "text": "Agenda de 150 minutos\n\n\n\n\n\n\n\nMinutos\nActividad\n\n\n\n\n0–10\nPara empezar · qué es dplyr y cómo distinguir tres verbos\n\n\n10–25\nCon el grupo, inspeccionar la tabla de Star Wars\n\n\n25–40\nCon el grupo, seleccionar columnas, filtrar filas y encadenar pasos con |&gt;\n\n\n40–70\nRecreo de 30 minutos\n\n\n70–80\nLeer un CSV y guardar una copia con una columna nueva\n\n\n80–100\nCon el grupo, crear columnas, agrupar, resumir y filtrar grupos\n\n\n100–135\nTrabajo en parejas · feria de videojuegos\n\n\n135–145\nRevisamos los resultados · comparar los resultados\n\n\n145–150\nCierre · dónde poner cada filtro"
+  },
+  {
+    "objectID": "leccion-0.html#qué-es-dplyr-y-para-qué-sirve",
+    "href": "leccion-0.html#qué-es-dplyr-y-para-qué-sirve",
+    "title": "Clase 3. Primeros pasos con dplyr",
+    "section": "¿Qué es dplyr y para qué sirve?",
+    "text": "¿Qué es dplyr y para qué sirve?\ndplyr es un paquete de R que sirve para arreglar, ordenar y resumir tablas. A sus funciones les decimos verbos porque cada una hace algo distinto. En la tabla de Star Wars, cada fila es un personaje y cada columna tiene un dato sobre él, como su estatura. Para empezar, cargue el paquete con library(dplyr).\n\nTres verbos para comenzar\n\n\n\n\n\n\n\n\n\nFunción\nPregunta que responde\nEjemplo\nQué cambia\n\n\n\n\nfilter()\n¿Qué filas cumplen una condición?\nfilter(ejemplo, altura_cm &gt;= 150)\nConserva solo las filas de 150 cm o más.\n\n\nselect()\n¿Qué columnas quiero mostrar?\nselect(ejemplo, nombre, altura_cm)\nConserva las filas y muestra las dos columnas elegidas.\n\n\narrange()\n¿En qué orden quiero ver las filas?\narrange(ejemplo, altura_cm)\nConserva filas y columnas, y ordena por estatura de menor a mayor. Use desc(altura_cm) para invertir el orden.\n\n\n\n\n\nUna misma tabla, tres resultados\nCorra las líneas una por una. Todas parten de la misma tabla, así que puede ver por separado qué hace cada función.\nlibrary(dplyr)\n\nejemplo &lt;- data.frame(\n  nombre = c(\"Luke Skywalker\", \"R2-D2\", \"C-3PO\"),\n  especie = c(\"Humano\", \"Droide\", \"Droide\"),\n  altura_cm = c(172, 96, 167)\n)\n\nfilter(ejemplo, altura_cm &gt;= 150)  # Quedan Luke y C-3PO.\nselect(ejemplo, nombre, altura_cm) # Quedan las tres filas y dos columnas.\narrange(ejemplo, altura_cm)       # Orden: R2-D2, C-3PO, Luke.\nPruebe antes de avanzar. ¿Qué función usaría para ver solo droides? ¿Y para quitar la columna especie? ¿Cómo mostraría primero al personaje más alto?\n\n\nDe tres personajes a un resumen por especie\nAhora sí vamos a encadenar los pasos. Cada bloque empieza con la tabla que dejó el anterior.\n\nmutate()\nCon mutate() puede crear una columna o cambiar una que ya existe. En este caso agregamos altura_m. Ahí siguen los tres personajes y su estatura en centímetros.\nejemplo_m &lt;- ejemplo |&gt;\n  mutate(altura_m = altura_cm / 100)  # 100 cm equivalen a 1 m.\n\nejemplo_m\n\n\n\nnombre\nespecie\naltura_cm\naltura_m\n\n\n\n\nLuke Skywalker\nHumano\n172\n1,72\n\n\nR2-D2\nDroide\n96\n0,96\n\n\nC-3PO\nDroide\n167\n1,67\n\n\n\n\n\ngroup_by()\ngroup_by(especie) le dice a R cuáles personajes van juntos para el próximo cálculo. Al mostrar la tabla, R indica que hay dos grupos. Todavía aparecen los tres personajes.\npor_especie &lt;- ejemplo_m |&gt;\n  group_by(especie)  # Los cálculos posteriores se harán por especie.\n\npor_especie\n\n\n\nGrupo\nFilas que reúne\n\n\n\n\nDroide\nR2-D2 y C-3PO\n\n\nHumano\nLuke Skywalker\n\n\n\n\n\nsummarise()\nsummarise() hace el cálculo para cada grupo. Antes había una fila por personaje. Ahora hay una por especie. Con .groups = \"drop\", la tabla resultante queda sin agrupar.\nresumen_especies &lt;- por_especie |&gt;\n  summarise(\n    personajes = n(),                      # Filas del grupo\n    altura_promedio_m = mean(altura_m),     # Media del grupo\n    .groups = \"drop\"\n  )\n\nresumen_especies\n\n\n\nespecie\npersonajes\naltura_promedio_m\n\n\n\n\nDroide\n2\n1,315\n\n\nHumano\n1\n1,72\n\n\n\nRevise el cálculo. La altura promedio de los droides es (0,96 + 1,67) ÷ 2 = 1,315 m. Al imprimir la tabla, R puede mostrar 1.32 por el redondeo de pantalla. ¿Qué representa una fila después de group_by()? ¿Y después de summarise()?\nEn parejas. Con ejemplo, muestren solo los droides y ordenen sus estaturas de mayor a menor. ¿Qué función decide cuáles filas quedan y cuál decide el orden?"
+  },
+  {
+    "objectID": "leccion-0.html#veamos-qué-trae-la-tabla-de-star-wars",
+    "href": "leccion-0.html#veamos-qué-trae-la-tabla-de-star-wars",
+    "title": "Clase 3. Primeros pasos con dplyr",
+    "section": "1. Veamos qué trae la tabla de Star Wars",
+    "text": "1. Veamos qué trae la tabla de Star Wars\nAbra RStudio y ejecute cada bloque en orden. Si falta un paquete, instálelo con install.packages(c(\"dplyr\", \"ggplot2\")). El pipe nativo |&gt; requiere R 4.1 o posterior.\nEn dplyr::starwars, cada fila es un personaje ficticio. Usaremos name para el nombre, species para la especie y height para la estatura en centímetros.\nPredicción. ¿Qué representa una fila en una tabla de personajes? ¿Qué columnas deberían ser numéricas? Revise height en centímetros y mass en kilogramos.\nlibrary(dplyr)\n\npersonajes &lt;- dplyr::starwars\n\nhead(personajes)\ndim(personajes)\nnames(personajes)\nglimpse(personajes)\nCómo interpretar la inspección\n\n\n\n\n\n\n\n\nInstrucción\nQué muestra\nPara qué usarla\n\n\n\n\nhead(personajes)\nLas primeras seis filas\nLeer observaciones concretas\n\n\ndim(personajes)\nCantidad de filas y de columnas\nConocer el tamaño de la tabla\n\n\nnames(personajes)\nNombres de las columnas\nCopiar los nombres exactos para el código\n\n\nglimpse(personajes)\nTipos de datos y ejemplos\nReconocer números, texto y valores faltantes\n\n\n\nPor ejemplo, Luke Skywalker mide 172 cm. height es una medida numérica, species es una categoría y NA indica que falta un valor. En R, los nombres de columnas distinguen mayúsculas de minúsculas.\nEn parejas. Corran dim(personajes) y head(personajes[c(\"name\", \"height\", \"species\")]). Anoten cuántas filas tiene la tabla completa y qué representa una de ellas."
+  },
+  {
+    "objectID": "leccion-0.html#escojamos-las-filas-y-columnas-que-ocupamos",
+    "href": "leccion-0.html#escojamos-las-filas-y-columnas-que-ocupamos",
+    "title": "Clase 3. Primeros pasos con dplyr",
+    "section": "2. Escojamos las filas y columnas que ocupamos",
+    "text": "2. Escojamos las filas y columnas que ocupamos\nLa pregunta es: ¿qué personajes humanos o droides tienen una estatura registrada de al menos 170 cm? filter() trabaja sobre filas y select() elige columnas. Las condiciones separadas por comas en filter() se deben cumplir juntas. %in% permite elegir varias alternativas dentro de una condición.\npersonajes |&gt;\n  filter(!is.na(height), height &gt;= 170,\n         species %in% c(\"Human\", \"Droid\")) |&gt;\n  select(name, species, height) |&gt;\n  arrange(desc(height), name)\nPreguntas. ¿Se incluye alguien que mide exactamente 170 cm? ¿Qué pasa si eliminamos height con select() antes de filtrar por esa variable?\nSiga un registro por los tres pasos\n\nfilter() decide si cada fila se conserva. Luke es humano y mide 172 cm, por lo que pasa. R2-D2 es un droide y mide 96 cm, por lo que queda fuera por la condición de altura.\nselect() conserva nombre, especie y altura para las filas que siguen en la tabla.\narrange(desc(height), name) ordena desde la mayor altura. Si dos alturas coinciden, ordena esos nombres alfabéticamente.\n\nLos operadores &gt;=, == y %in% prueban, respectivamente, si un valor alcanza un umbral, coincide con un valor exacto o pertenece a un conjunto. Una fila con NA en altura no permite evaluar si supera el umbral; !is.na(height) deja ese criterio explícito.\nEn parejas. Cambien 170 por 180 en el filtro y comparen cuántos personajes quedan. ¿Cambió alguna columna?"
+  },
+  {
+    "objectID": "leccion-0.html#pasemos-de-un-paso-al-siguiente-con-el-pipe",
+    "href": "leccion-0.html#pasemos-de-un-paso-al-siguiente-con-el-pipe",
+    "title": "Clase 3. Primeros pasos con dplyr",
+    "section": "3. Pasemos de un paso al siguiente con el pipe",
+    "text": "3. Pasemos de un paso al siguiente con el pipe\nCuando vea |&gt;, léalo como «pásele este resultado al siguiente paso». Haga primero el ejercicio guardando cada tabla por separado y después con el pipe. identical() devuelve TRUE si ambas formas dan la misma tabla.\naltos &lt;- filter(personajes, !is.na(height), height &gt;= 170)\ncolumnas &lt;- select(altos, name, species, height)\nordenados &lt;- arrange(columnas, desc(height), name)\n\ncon_pipe &lt;- personajes |&gt;\n  filter(!is.na(height), height &gt;= 170) |&gt;\n  select(name, species, height) |&gt;\n  arrange(desc(height), name)\n\nidentical(ordenados, con_pipe)\nLea el pipe desde arriba. En personajes |&gt; select(name, height), el pipe entrega personajes como primer argumento a select(). Equivale a select(personajes, name, height). En la siguiente línea, el nuevo verbo recibe el resultado del verbo anterior.\nGuardar y revisar. con_pipe &lt;- ... guarda el resultado con otro nombre. Si ejecuta solo personajes |&gt; filter(height &gt;= 170), R muestra la tabla filtrada y conserva personajes en memoria. Si aparece un error en una cadena larga, ejecútela hasta el primer verbo, revise el resultado y agregue un paso a la vez.\nEn parejas. Ordenen el resultado del pipe con arrange(height) y vuelvan a correrlo. Expliquen qué cambió en la primera fila."
+  },
+  {
+    "objectID": "leccion-0.html#leer-y-escribir-archivos",
+    "href": "leccion-0.html#leer-y-escribir-archivos",
+    "title": "Clase 3. Primeros pasos con dplyr",
+    "section": "Leamos y guardemos un CSV",
+    "text": "Leamos y guardemos un CSV\nDel minuto 70 al 80, después del recreo. Vamos a abrir una tabla de ventas, calcular cuánto se recibió en cada venta y guardar la tabla con la nueva columna.\nDescargar el CSV de ventas\n\n2 min. Guarde el CSV en la carpeta de trabajo de R. Corra getwd() para ver cuál es y file.exists(\"ventas-clase-3.csv\") para comprobar que R encuentra el archivo. Si dice FALSE, mueva el archivo a esa carpeta o use la ruta completa.\n3 min. Abra el CSV con read.csv(). Revise los nombres de las columnas y confirme que hay cuatro ventas.\n\nventas &lt;- read.csv(\"ventas-clase-3.csv\", encoding = \"UTF-8\")\nhead(ventas)\nstr(ventas)\n\n3 min. Calcule el ingreso como unidades por precio y guarde la tabla con otro nombre. row.names = FALSE evita que R escriba los números de fila como una columna más.\n\nventas$ingreso_crc &lt;- ventas$unidades * ventas$precio_crc\nwrite.csv(\n  ventas, \"ventas-con-ingresos.csv\",\n  row.names = FALSE, fileEncoding = \"UTF-8\"\n)\n\n2 min. Abra el archivo nuevo y compruebe que conserva las cuatro ventas y que tiene la columna de ingresos. ¿Cuánto se recibió en la primera venta?\n\nventas_guardadas &lt;- read.csv(\"ventas-con-ingresos.csv\", encoding = \"UTF-8\")\nventas_guardadas\nLa primera venta da ₡3 000. El CSV original tiene tres columnas y el nuevo tiene cuatro. Si Excel guardó el archivo con punto y coma como separador y coma decimal, pruebe read.csv2() para leerlo y write.csv2() si quiere guardar con ese mismo formato."
+  },
+  {
+    "objectID": "leccion-0.html#calculemos-la-estatura-promedio-por-especie",
+    "href": "leccion-0.html#calculemos-la-estatura-promedio-por-especie",
+    "title": "Clase 3. Primeros pasos con dplyr",
+    "section": "4. Calculemos la estatura promedio por especie",
+    "text": "4. Calculemos la estatura promedio por especie\nCalcule la estatura promedio por especie usando solamente las estaturas registradas. Conserve especies con al menos tres observaciones. mutate() agrega la medida en metros, group_by() define los grupos y summarise() produce una fila por grupo. En este pipeline, .groups = \"drop\" devuelve el resultado sin agrupación.\nresumen &lt;- personajes |&gt;\n  filter(!is.na(species), !is.na(height)) |&gt;\n  mutate(altura_m = height / 100) |&gt;\n  group_by(species) |&gt;\n  summarise(\n    personajes = n(),\n    altura_promedio_m = mean(altura_m),\n    .groups = \"drop\"\n  ) |&gt;\n  filter(personajes &gt;= 3) |&gt;\n  arrange(desc(altura_promedio_m))\n\nresumen\nPreguntas. ¿Qué representa una fila justo antes de summarise()? ¿Y después? ¿Por qué el requisito de tres observaciones va después del resumen? ¿Qué pasaría si se excluyen los NA después de calcular el conteo?\nQué representa una fila en cada etapa\n\n\n\n\n\n\n\nPaso\nResultado\n\n\n\n\nfilter(!is.na(species), !is.na(height))\nUna fila por personaje con especie y estatura disponibles\n\n\nmutate(altura_m = height / 100)\nLos mismos personajes, con una columna adicional en metros\n\n\ngroup_by(species)\nLos mismos personajes, ahora organizados para aplicar cálculos por especie\n\n\nsummarise(...)\nUna fila por especie, con el conteo y la media\n\n\nfilter(personajes &gt;= 3)\nUna fila por especie elegible según su conteo\n\n\n\nCompruebe el razonamiento con un grupo ficticio. Si tres personajes miden 160, 180 y 200 cm, sus alturas en metros son 1,60, 1,80 y 2,00. El resumen registra tres observaciones y una media de 1,80 m. Si el cuarto personaje del grupo no tiene estatura registrada, el conteo del análisis sigue siendo tres.\nEn parejas. Cambien el mínimo de tres estaturas registradas por dos. Comparen las especies que aparecen antes y después. ¿Dónde colocaron ese filtro?"
+  },
+  {
+    "objectID": "leccion-0.html#clase-3-trabajo-en-clase-feria-de-videojuegos",
+    "href": "leccion-0.html#clase-3-trabajo-en-clase-feria-de-videojuegos",
+    "title": "Clase 3. Primeros pasos con dplyr",
+    "section": "Clase 3 · Trabajo en clase · Feria de videojuegos",
+    "text": "Clase 3 · Trabajo en clase · Feria de videojuegos\n\n¿Qué es tibble::tribble()?\ntribble() sirve para escribir una tabla pequeña fila por fila en R. En tibble::tribble(), lo que aparece antes de :: es el nombre del paquete y lo que aparece después es la función. Si el paquete está instalado, podés usar la función así sin correr library(tibble).\n\nEmpezá con los nombres de las columnas. Dentro de tribble(), el símbolo ~ indica que lo que sigue es un encabezado, como ~juego.\nEscribí los datos de cada fila en el mismo orden que los encabezados, separados por comas. En este ejemplo, cada partida tiene tres datos.\nPoné el texto entre comillas. Los números y NA van sin comillas. NA quiere decir que falta el dato.\n\njuegos_ejemplo &lt;- tibble::tribble(\n  ~juego,   ~minutos, ~puntos,\n  \"Órbita\",       12,     150,\n  \"Isla\",         25,     330\n)\n\njuegos_ejemplo\nLa primera fila queda con Órbita en juego, 12 en minutos y 150 en puntos. En la tabla de la práctica funciona igual. Ahí también incluimos el género y el día, así que cada partida tiene cinco datos.\n\n\nAhora sí, trabajen con la tabla de la feria\nEn parejas, del minuto 100 al 125. Cada fila es una partida. Primero hagan el conteo a mano. Después revisen si R les da lo mismo.\n\n4 minutos. Cuenten las partidas del sábado que tienen puntaje. ¿Qué significa el NA de Labyrinth?\n8 minutos. Seleccionen partidas del sábado de al menos 15 minutos con puntos registrados. Conserven juego, género, minutos y puntos. Ordenen de más a menos puntos y usen juego para desempatar.\n10 minutos. A partir de esas partidas, creen puntos_por_minuto = puntos / minutos. Resuman por género con número de partidas y promedio de puntos por minuto. Conserven géneros con dos o más partidas elegibles y ordenen por el promedio.\n3 minutos. Expliquen por qué Acción puede aparecer en la tabla filtrada de partidas y desaparecer del resumen final. Comparen el resultado con otra pareja.\n\njuegos &lt;- tibble::tribble(\n  ~juego,       ~genero,   ~dia,      ~minutos, ~puntos,\n  \"Órbita\",     \"Carrera\", \"Viernes\",       12,     150,\n  \"Órbita\",     \"Carrera\", \"Sábado\",        22,     220,\n  \"Pista 7\",    \"Carrera\", \"Sábado\",        17,     180,\n  \"Pista 7\",    \"Carrera\", \"Sábado\",        11,     100,\n  \"Isla\",       \"Puzle\",   \"Viernes\",       15,     130,\n  \"Isla\",       \"Puzle\",   \"Sábado\",        25,     330,\n  \"Labyrinth\",  \"Puzle\",   \"Sábado\",        18,     270,\n  \"Labyrinth\",  \"Puzle\",   \"Sábado\",        16,      NA,\n  \"Titán\",      \"Acción\",  \"Sábado\",        21,     400,\n  \"Titán\",      \"Acción\",  \"Domingo\",       20,     350\n)\nAntes de terminar, escriba dónde pondría el filtro de 15 minutos y dónde dejaría solo los géneros con al menos dos partidas. Explique en una oración por qué van en pasos distintos.\nUna ayuda para la práctica. Revise la tabla después de cada filtro. Para el paso de agrupación, calcule primero la tasa de cada partida. Por ejemplo, 330 puntos en 25 minutos equivalen a 13,2 puntos por minuto. Después promedie las tasas de las partidas elegibles de cada género. Dividir los puntos totales entre los minutos totales responde otra pregunta, porque da más peso a las partidas largas."
+  },
+  {
+    "objectID": "leccion-0.html#clase-3-práctica-de-10-minutos.-qué-cambia-si-exigimos-partidas-de-20-minutos",
+    "href": "leccion-0.html#clase-3-práctica-de-10-minutos.-qué-cambia-si-exigimos-partidas-de-20-minutos",
+    "title": "Clase 3. Primeros pasos con dplyr",
+    "section": "Clase 3 · Práctica de 10 minutos. ¿Qué cambia si exigimos partidas de 20 minutos?",
+    "text": "Clase 3 · Práctica de 10 minutos. ¿Qué cambia si exigimos partidas de 20 minutos?\nEn parejas, del minuto 125 al 135. Usen la tabla juegos de la feria.\nDescargar en R la práctica de la clase 3.\n\n2 min. Revisen juegos. Identifiquen las columnas de día, duración y puntos.\n3 min. Filtren partidas del sábado de al menos 20 minutos con puntos registrados.\n3 min. Cuenten las partidas elegibles por género y muestren esa tabla.\n2 min. Conserven los géneros con al menos dos partidas. Expliquen por qué queda o no queda alguna fila.\n\nEntreguen la tabla por género y una oración que explique el resultado final."
+  },
+  {
+    "objectID": "leccion-0.html#tarea-consumo-de-combustible-de-vehículos",
+    "href": "leccion-0.html#tarea-consumo-de-combustible-de-vehículos",
+    "title": "Clase 3. Primeros pasos con dplyr",
+    "section": "Clase 3 · Prueba corta II",
+    "text": "Clase 3 · Prueba corta II\nConsumo de combustible de vehículos\nDescargar plantilla en R. Prueba corta II\nTiempo estimado: 45–60 minutos. Use ggplot2::mpg. Cada fila es un registro de un vehículo en el conjunto de datos. hwy es el rendimiento en carretera en millas por galón, class es la clase del vehículo y year es el año.\n\nProblema 1. ¿Qué clase rinde más en carretera?\n\nFiltre registros de 2008 de las clases compact, midsize y suv.\nSeleccione fabricante, modelo, clase y rendimiento en carretera. Ordene por rendimiento de mayor a menor y muestre las cinco primeras filas. Desempate por fabricante y modelo.\nA partir de todos los registros filtrados en el paso 1, calcule por clase el número de registros, la media y la mediana de hwy. Conserve las clases con al menos 10 registros y ordene por media descendente.\nMuestre las dos tablas y escriba un párrafo que identifique la clase de mayor media y explique por qué el resumen usa el conjunto filtrado completo en lugar de las cinco primeras filas.\n\n\n\nProblema 2. ¿Cuánto cambia el rendimiento entre ciudad y carretera?\nUse los mismos registros de 2008 del problema 1. La columna cty guarda el rendimiento en ciudad y hwy, el rendimiento en carretera. Las dos se miden en millas por galón.\n\nCon mutate(), calcule diferencia_mpg = hwy - cty.\nMuestre fabricante, modelo, rendimiento en ciudad, rendimiento en carretera y diferencia. Ordene de mayor a menor diferencia. Si hay empate, ordene por fabricante y modelo. Muestre las cinco primeras filas.\nIndique cuál es la mayor diferencia que encontró y explique qué significa para uno de los modelos que la tiene.\n\n\n\nProblema 3. ¿Cómo se comparan los SUV de 1999 y 2008?\nVuelva a la tabla completa autos. Quédese con los SUV de 1999 y 2008. Haga un resumen por año con el número de registros, el promedio y la mediana del rendimiento en carretera. Ordene por año.\nGuarde el resumen como suv-por-anio.csv con write.csv() y row.names = FALSE. En una oración, diga en cuál año fue mayor el promedio y por cuánto, aproximadamente. Indique la unidad.\nEntregue un solo archivo .R con los tres problemas, las tablas y sus interpretaciones, junto con el CSV del problema 3.\n\n\n\n\n\n\n\nCriterio\nPuntos\n\n\n\n\nProblema 1. Filtro y cinco filas (1), resumen por clase (2), interpretación (1)\n4\n\n\nProblema 2. Cálculo de la diferencia (1), tabla ordenada (1), interpretación (1)\n3\n\n\nProblema 3. Resumen por año (1), archivo CSV (1), interpretación (1)\n3\n\n\nTotal\n10"
+  },
+  {
+    "objectID": "prueba-corta-1.html",
+    "href": "prueba-corta-1.html",
+    "title": "Prueba corta I",
+    "section": "",
+    "text": "Logo de R\nÍndice general del curso"
+  },
+  {
+    "objectID": "prueba-corta-1.html#indicaciones",
+    "href": "prueba-corta-1.html#indicaciones",
+    "title": "Prueba corta I",
+    "section": "Indicaciones",
+    "text": "Indicaciones\nResolvé esta evaluación de forma individual fuera de clase. Podés consultar tus scripts del curso. Abrí un script nuevo en RStudio y guardalo como prueba_corta_01.R. Escribí las respuestas en palabras en líneas que empiecen con #."
+  },
+  {
+    "objectID": "prueba-corta-1.html#ejercicios",
+    "href": "prueba-corta-1.html#ejercicios",
+    "title": "Prueba corta I",
+    "section": "Ejercicios",
+    "text": "Ejercicios\n\nCosto de una compra (2 puntos). Guardá 1800 como precio en colones y 4 como cantidad. Calculá el costo total.\nTipos de datos (2 puntos). Usá typeof() para comparar 1800, \"1800\" y FALSE. Explicá cuál representa un número, cuál texto y cuál un valor lógico.\nConversión (2 puntos). Convertí \"1800\" a número con as.numeric(). Comprobá el tipo del resultado y multiplicalo por 3.\nTiempos conocidos (2 puntos). Creá el vector c(25, NA, 35, 40). Mostrá cuántos tiempos tiene el vector, cuántos se conocen y cuál es el promedio de los conocidos, en minutos.\nQué significa el faltante (2 puntos). Creá otro vector con 0 en lugar de NA. Calculá el promedio y explicá por qué usar cero cambia la interpretación.\n\nAntes de entregar, guardá el archivo y comprobá que las instrucciones corran en orden.\nVer el material en el sitio original."
+  },
+  {
+    "objectID": "clase-1.html",
+    "href": "clase-1.html",
+    "title": "Clase 1: Tipos de datos, objetos y vectores",
+    "section": "",
+    "text": "Logo de R\nÍndice general del curso · Ver las diapositivas de la clase 1\nVas a ejecutar tus primeras instrucciones en R, guardar valores y calcular un promedio cuando faltan datos.\nEjemplo comentado y lecturas adicionales · Referencias"
+  },
+  {
+    "objectID": "clase-1.html#que-es-r",
+    "href": "clase-1.html#que-es-r",
+    "title": "Clase 1: Tipos de datos, objetos y vectores",
+    "section": "Qué es R y para qué sirve",
+    "text": "Qué es R y para qué sirve\nR es un lenguaje de programación pensado para trabajar con datos. Ross Ihaka y Robert Gentleman lo empezaron a desarrollar a principios de los años noventa en la Universidad de Auckland, en Nueva Zelanda. Tomaron ideas de un lenguaje llamado S y presentaron R en un artículo (Ihaka & Gentleman, 1996). R es software libre. El Proyecto R.\nCon R podés abrir un archivo de datos, corregir problemas en una tabla, calcular promedios y totales, hacer gráficos y preparar informes. Por ejemplo, si una soda registra sus ventas en un CSV, podés averiguar cuál producto vendió más y mostrarlo en un gráfico.\nVale la pena aprender R porque podés guardar en un script los pasos que seguiste. Cuando lleguen los datos del mes siguiente, podés repetir el análisis con el archivo nuevo. También podés compartir el código para que otra persona revise cómo llegaste al resultado. En esta lección vas a empezar con un cálculo pequeño y vas a guardar tu primer script."
+  },
+  {
+    "objectID": "clase-1.html#agenda",
+    "href": "clase-1.html#agenda",
+    "title": "Clase 1: Tipos de datos, objetos y vectores",
+    "section": "Agenda",
+    "text": "Agenda\n\n\n\nMinutos\nActividad\n\n\n\n\n00–40\nBloque 1. Ejecutar y guardar instrucciones\n\n\n40–75\nBloque 2. Distinguir números, texto y valores lógicos\n\n\n75–85\nPausa\n\n\n85–135\nBloque 3. Calcular con un vector y reconocer NA\n\n\n135–150\nRepaso de los resultados de las prácticas y consultas\n\n\n\nEn cada bloque, primero revisamos la teoría, luego ejecutamos el ejemplo y al final practicamos en parejas o tríos. En cada práctica, alternen quién escribe el código y quién revisa el resultado."
+  },
+  {
+    "objectID": "clase-1.html#ejecutar-y-guardar-instrucciones",
+    "href": "clase-1.html#ejecutar-y-guardar-instrucciones",
+    "title": "Clase 1: Tipos de datos, objetos y vectores",
+    "section": "1. Ejecutar y guardar instrucciones",
+    "text": "1. Ejecutar y guardar instrucciones\n\nTeoría\nLa consola ejecuta una instrucción y muestra su resultado. El script guarda las instrucciones para volver a ejecutarlas en orden. Una asignación como precio &lt;- 1500 guarda el valor de la derecha con el nombre de la izquierda. Escribir precio en la consola muestra el valor guardado. Si volvés a asignar ese nombre, R usa el valor nuevo de ahí en adelante.\nCuando trabajés con un script, corré primero las líneas que crean los objetos. Si ejecutás una línea que usa precio antes de crearlo, R indica que el objeto no existe.\nScripts y proyectos en RStudio · Learning R (Cotton, 2013, cap. 1).\n\n\nEjemplo\nAbrí el proyecto del curso y creá un script con File → New File → R Script. Corré cada línea con Ctrl + Enter (Cmd + Enter en Mac).\n\nprecio_cafe &lt;- 1500\nprecio_cafe * 2\n\n[1] 3000\n\n\nPara guardar tu código, elegí File → Save o presioná Ctrl + S (Cmd + S en Mac). Nombrá el archivo primer_script.R y guardalo en la carpeta principal del proyecto. Si cerrás el archivo, podés volver a abrirlo con File → Open File. El script guarda las instrucciones. Para volver a ver los resultados en la consola, ejecutalas de nuevo.\n\n\nPráctica en grupo\n\nEn un script nuevo, guarden un precio de 1800 colones y calculen el costo de tres cafés.\nGuarden el número de cafés en el objeto unidades. Reescriban el cálculo usando ambos nombres.\nCambien el precio a 1600. Antes de correr el cálculo, predigan si el costo sube o baja y luego compruébenlo.\nGuarden el script, ciérrenlo y ábranlo de nuevo. Ejecuten las líneas en orden e indiquen cuál asigna y cuál calcula."
+  },
+  {
+    "objectID": "clase-1.html#distinguir-números-texto-y-valores-lógicos",
+    "href": "clase-1.html#distinguir-números-texto-y-valores-lógicos",
+    "title": "Clase 1: Tipos de datos, objetos y vectores",
+    "section": "2. Distinguir números, texto y valores lógicos",
+    "text": "2. Distinguir números, texto y valores lógicos\n\nTeoría\nEl tipo indica qué operaciones tienen sentido para un valor. R usa double para números como 1500, integer para enteros escritos con L, character para texto entre comillas y logical para TRUE y FALSE. Con typeof() podés comprobar el tipo que R está usando. Por ejemplo, 1500 y \"1500\" se parecen al leerlos, pero el segundo es texto.\nUn vector tiene un solo tipo. Si usás c() para reunir un número y un texto, R convierte el número a texto para que los dos quepan en el mismo vector. Revisá el tipo antes de calcular. Así podés detectar, por ejemplo, montos que quedaron como texto al importar una tabla.\nTipos de objetos en R · Learning R (Cotton, 2013, cap. 3).\n\n\nEjemplo\nAntes de correr el código, pensá qué tipo tiene cada valor. Después compará tu respuesta con lo que devuelve typeof().\n\nprecio &lt;- 1500\nunidades &lt;- 3L\nproducto &lt;- \"Café\"\ndisponible &lt;- TRUE\ntypeof(precio)\n\n[1] \"double\"\n\ntypeof(unidades)\n\n[1] \"integer\"\n\ntypeof(producto)\n\n[1] \"character\"\n\ntypeof(disponible)\n\n[1] \"logical\"\n\nas.numeric(\"1500\")\n\n[1] 1500\n\n# Al mezclar texto y números, el vector se convierte a texto.\nmezcla &lt;- c(1, \"dos\")\ntypeof(mezcla)\n\n[1] \"character\"\n\nprecio * unidades\n\n[1] 4500\n\n\n\n\nPráctica en grupo\n\nClasifiquen 1500, 3L, \"1500\" y TRUE. Comprueben con typeof().\nConviertan \"1500\" con as.numeric() y comparen los tipos antes y después.\nCreen el vector c(1500, \"1500\"). Predigan su tipo y verifiquen con typeof().\nAnoten cuál de los valores 1500 y \"1500\" usarían en una multiplicación y expliquen cómo detectaron el valor escrito como texto."
+  },
+  {
+    "objectID": "clase-1.html#calcular-con-un-vector-y-reconocer-na",
+    "href": "clase-1.html#calcular-con-un-vector-y-reconocer-na",
+    "title": "Clase 1: Tipos de datos, objetos y vectores",
+    "section": "3. Calcular con un vector y reconocer NA",
+    "text": "3. Calcular con un vector y reconocer NA\nSimulación paso a paso · Vectores y NA\n\nTeoría\nUn vector guarda valores en orden. c() reúne sus elementos y length() cuenta sus posiciones, incluidas las que tienen NA. NA señala un dato desconocido. is.na() produce un valor lógico por posición, y !is.na() marca las posiciones conocidas. Sumá esos valores lógicos para contar los datos disponibles.\nUna vez que sabés dónde faltan datos, podés decidir cómo hacer el cálculo. Por ejemplo, mean(x, na.rm = TRUE) omite el dato faltante para ese cálculo. El resultado describe los datos conocidos. Informá cuántos datos usaste y en qué unidad estaban. Un cero sí es un valor registrado y puede cambiar el promedio.\nValores faltantes · Learning R (Cotton, 2013, cap. 2).\n\n\nEjemplo\nSupongamos que apuntamos cuántas tazas de café tomaron cinco personas y falta una respuesta. Buscá el promedio y el número de respuestas disponibles.\n\n# &lt;- asigna el resultado de la derecha al nombre de la izquierda.\nconsumo &lt;- c(2, 3, 1, 4, NA)\nconsumo\n\n[1]  2  3  1  4 NA\n\nlength(consumo)\n\n[1] 5\n\nis.na(consumo)\n\n[1] FALSE FALSE FALSE FALSE  TRUE\n\n# Sin na.rm el resultado es NA: falta una observación.\nmean(consumo)\n\n[1] NA\n\nmean(consumo, na.rm = TRUE)\n\n[1] 2.5\n\nsum(!is.na(consumo))\n\n[1] 4\n\n\n\n\nPráctica en grupo\n\nCreen viajes &lt;- c(2, NA, 4, 6). Usen length() para contar posiciones.\nUsen is.na() y sum(!is.na(viajes)) para ubicar el dato faltante y contar los conocidos.\nCalculen el promedio con y sin na.rm = TRUE. Expliquen la diferencia entre las dos salidas.\nCreen un segundo vector con cero en lugar de NA. Comparen los promedios y expliquen cuándo ese cero sería un dato válido."
+  },
+  {
+    "objectID": "clase-1.html#evaluación-fuera-de-clase",
+    "href": "clase-1.html#evaluación-fuera-de-clase",
+    "title": "Clase 1: Tipos de datos, objetos y vectores",
+    "section": "Evaluación fuera de clase",
+    "text": "Evaluación fuera de clase\nPrueba corta I. Hacé esta evaluación de forma individual fuera de clase.\nVer el material en el sitio original."
+  },
+  {
+    "objectID": "index.html",
+    "href": "index.html",
+    "title": "Introducción a R",
+    "section": "",
+    "text": "Si está empezando con R, arranque en la clase 1. Las primeras dos clases se ocupan de los tipos de datos y las estructuras que vamos a usar en el resto del curso. Cada clase dura dos horas y media."
+  },
+  {
+    "objectID": "index.html#ejercicios-y-tareas-del-curso",
+    "href": "index.html#ejercicios-y-tareas-del-curso",
+    "title": "Introducción a R",
+    "section": "Ejercicios y tareas del curso",
+    "text": "Ejercicios y tareas del curso\nEn el laboratorio de tidyverse están los ejercicios y las tareas que usamos en las clases. La guía docente indica dónde encontrar las soluciones."
+  },
+  {
+    "objectID": "index.html#antes-de-empezar",
+    "href": "index.html#antes-de-empezar",
+    "title": "Introducción a R",
+    "section": "Antes de empezar",
+    "text": "Antes de empezar\nInstale R, abra RStudio y copie este comando en la consola. Con correrlo una vez basta.\ninstall.packages(c(\"ggplot2\", \"palmerpenguins\", \"dplyr\", \"nycflights13\", \"tidyr\", \"lubridate\", \"stringr\"))\nEn cada clase puede descargar la plantilla .R o abrir un archivo nuevo en RStudio. Para correr una línea o un bloque, selecciónelo y presione Ctrl+Enter. Guarde el archivo antes de cerrar.\nPuede copiar los ejemplos y correrlos en R. El sitio abre desde _site/index.html. Si cambia algún archivo de Quarto, vuelva a generar el sitio con quarto render desde esta carpeta."
+  },
+  {
+    "objectID": "index.html#cuaderno-con-código-para-correr-en-r",
+    "href": "index.html#cuaderno-con-código-para-correr-en-r",
+    "title": "Introducción a R",
+    "section": "Cuaderno con código para correr en R",
+    "text": "Cuaderno con código para correr en R\nEn el cuaderno de Quarto puede correr los ejemplos de pingüinos, vuelos y tuberculosis. Para generar el cuaderno con resultados, instale también knitr y rmarkdown."
+  },
+  {
+    "objectID": "index.html#guía-para-el-docente",
+    "href": "index.html#guía-para-el-docente",
+    "title": "Introducción a R",
+    "section": "Guía para el docente",
+    "text": "Guía para el docente\nEn la carpeta docente están la guía de clase y los solucionarios. Para generar sus páginas por separado, corra quarto render docente desde la carpeta principal del proyecto.\nLos casos se adaptaron de R for Data Science, segunda edición (O’Reilly)."
+  },
+  {
+    "objectID": "clase-2.html",
+    "href": "clase-2.html",
+    "title": "Clase 2: Vectores, listas, matrices y data frames",
+    "section": "",
+    "text": "Logo de R\nÍndice general del curso · Ver las diapositivas de la clase 2\nVas a escoger entre una lista, una matriz y una tabla según el tipo de información que tengás.\nEjemplo comentado y lecturas adicionales · Referencias"
+  },
+  {
+    "objectID": "clase-2.html#agenda",
+    "href": "clase-2.html#agenda",
+    "title": "Clase 2: Vectores, listas, matrices y data frames",
+    "section": "Agenda",
+    "text": "Agenda\n\n\n\nMinutos\nActividad\n\n\n\n\n00–35\nBloque 1. Guardar información relacionada en una lista\n\n\n35–75\nBloque 2. Organizar números en una matriz\n\n\n75–85\nPausa\n\n\n85–135\nBloque 3. Representar ventas en una tabla\n\n\n135–150\nRepaso de los resultados de las prácticas y consultas\n\n\n\nEn cada bloque, primero revisamos la teoría, luego ejecutamos el ejemplo y al final practicamos en parejas o tríos. En cada práctica, alternen quién escribe el código y quién revisa el resultado."
+  },
+  {
+    "objectID": "clase-2.html#guardar-información-relacionada-en-una-lista",
+    "href": "clase-2.html#guardar-información-relacionada-en-una-lista",
+    "title": "Clase 2: Vectores, listas, matrices y data frames",
+    "section": "1. Guardar información relacionada en una lista",
+    "text": "1. Guardar información relacionada en una lista\nSimulación paso a paso · Listas\n\nTeoría\nUna lista reúne elementos que pueden tener tipos y tamaños distintos. Un elemento puede ser un texto, otro un vector y otro una tabla completa. Poner nombres a los elementos ayuda a encontrarlos al volver al script.\nFijate en la diferencia entre usar uno o dos pares de corchetes. ficha[\"precios\"] devuelve una lista con un solo elemento y conserva su nombre. ficha[[\"precios\"]] devuelve el vector numérico que estaba adentro. Si vas a calcular el promedio de esos precios, ocupás el vector.\nListas en R · Learning R (Cotton, 2013, cap. 5).\n\n\nEjemplo\nCorré las dos formas de extraer precios y compará lo que devuelve cada una.\n\nficha &lt;- list(\n  fuente = \"Registro simulado de cafeterías\",\n  unidad_observacion = \"Transacción\",\n  moneda = \"CRC\",\n  precios = c(1500, 1200, 900)\n)\nnames(ficha)\n\n[1] \"fuente\"             \"unidad_observacion\" \"moneda\"            \n[4] \"precios\"           \n\nficha[\"precios\"]\n\n$precios\n[1] 1500 1200  900\n\nficha[[\"precios\"]]\n\n[1] 1500 1200  900\n\nmean(ficha[[\"precios\"]])\n\n[1] 1200\n\nstr(ficha)\n\nList of 4\n $ fuente            : chr \"Registro simulado de cafeter&lt;U+00ED&gt;as\"\n $ unidad_observacion: chr \"Transacci&lt;U+00F3&gt;n\"\n $ moneda            : chr \"CRC\"\n $ precios           : num [1:3] 1500 1200 900\n\n\n\n\nPráctica en grupo\n\nAgreguen a list() una entrada nota = \"Datos simulados\" y vuelvan a crear ficha.\nUsen names() para comprobar que la entrada tiene el nombre esperado.\nExtraigan precios con [] y con [[]]. Usen str() para comparar lo que devuelve cada forma.\nCalculen el precio promedio a partir del vector extraído. Expliquen por qué corresponde usar ese resultado para el cálculo."
+  },
+  {
+    "objectID": "clase-2.html#organizar-números-en-una-matriz",
+    "href": "clase-2.html#organizar-números-en-una-matriz",
+    "title": "Clase 2: Vectores, listas, matrices y data frames",
+    "section": "2. Organizar números en una matriz",
+    "text": "2. Organizar números en una matriz\nSimulación paso a paso · Matrices\n\nTeoría\nUna matriz organiza valores en filas y columnas. Todas sus celdas comparten el mismo tipo. Al crearla con matrix(), indicá el número de filas y decidí el orden de llenado. R llena por columnas de forma predeterminada. Con byrow = TRUE, llena una fila antes de pasar a la siguiente.\nPodés ponerle nombre a cada fila y a cada columna para ubicar los datos con más facilidad. En m[2, 1] el primer número corresponde a la fila y el segundo a la columna. rowSums() devuelve un total para cada fila y colSums() uno para cada columna. Interpretá el total según lo que representa la dimensión. Si las filas son días, los totales por fila son cantidades por día.\nMatrices en R · Learning R (Cotton, 2013, cap. 4).\n\n\nEjemplo\nUsá rowSums() para ver cuántas unidades se vendieron cada día y colSums() para ver cuántas se vendieron de cada producto.\n\nunidades &lt;- matrix(c(2, 3, 4, 5, 1, 2), nrow = 2, byrow = TRUE,\n                   dimnames = list(c(\"lunes\", \"martes\"), c(\"cafe\", \"te\", \"pan\")))\nunidades\n\n       cafe te pan\nlunes     2  3   4\nmartes    5  1   2\n\ndim(unidades)\n\n[1] 2 3\n\nunidades[1, 2]\n\n[1] 3\n\nunidades[, \"cafe\"]\n\n lunes martes \n     2      5 \n\nrowSums(unidades)\n\n lunes martes \n     9      8 \n\ncolSums(unidades)\n\ncafe   te  pan \n   7    4    6 \n\n\n\n\nPráctica en grupo\n\nCreen la matriz de cantidades del ejemplo y comprueben sus dimensiones con dim().\nLocalicen con índices la cantidad de Té del martes y escriban qué representa cada índice.\nCambien el 5 por un 8 en el vector que crea la matriz. Predigan cuál total por fila y cuál total por columna van a cambiar.\nReconstruyan la matriz y comprueben la predicción con rowSums() y colSums()."
+  },
+  {
+    "objectID": "clase-2.html#representar-ventas-en-una-tabla",
+    "href": "clase-2.html#representar-ventas-en-una-tabla",
+    "title": "Clase 2: Vectores, listas, matrices y data frames",
+    "section": "3. Representar ventas en una tabla",
+    "text": "3. Representar ventas en una tabla\nSimulación paso a paso · Data frames\n\nTeoría\nUn data frame organiza observaciones en filas y variables en columnas. Las columnas de una misma tabla pueden tener tipos diferentes. Por ejemplo, una columna guarda nombres de productos y otra guarda cantidades. Para construir la tabla, cada vector debe tener un valor por fila.\nPara seleccionar datos de una tabla, usá una coma entre las filas y las columnas. En ventas[condicion, columnas], la parte izquierda indica cuáles filas conservás y la derecha cuáles columnas mostrás. ventas$unidades &gt;= 3 evalúa cada fila y produce un vector de TRUE y FALSE. Al usarlo como índice, conservás las ventas que cumplen la condición.\nData frames en R · Learning R (Cotton, 2013, cap. 5).\n\n\nEjemplo\nCreá la tabla y multiplicá las unidades por el precio para calcular el ingreso de cada venta en colones.\n\nventas_pequenas &lt;- data.frame(producto = c(\"Café\", \"Té\", \"Pan\"),\n                              unidades = c(2L, 3L, 4L), precio_crc = c(1500, 1200, 900))\nstr(ventas_pequenas)\n\n'data.frame':   3 obs. of  3 variables:\n $ producto  : chr  \"Caf&lt;U+00E9&gt;\" \"T&lt;U+00E9&gt;\" \"Pan\"\n $ unidades  : int  2 3 4\n $ precio_crc: num  1500 1200 900\n\nventas_pequenas$ingreso_crc &lt;- ventas_pequenas$unidades * ventas_pequenas$precio_crc\nventas_pequenas[ventas_pequenas$unidades &gt;= 3, c(\"producto\", \"ingreso_crc\")]\n\n   producto ingreso_crc\n2 T&lt;U+00E9&gt;        3600\n3       Pan        3600\n\nsum(ventas_pequenas$ingreso_crc)\n\n[1] 10200\n\n\n\n\nPráctica en grupo\n\nAgreguen al ejemplo una cuarta venta de Café con 3 unidades y 1500 colones por unidad. Extiendan los tres vectores de data.frame().\nUsen str() para comprobar el número de filas y los tipos de las tres columnas.\nCalculen los ingresos por fila y muestren las ventas de al menos tres unidades. Comprueben si aparece la nueva venta.\nSumen la columna de ingresos de la tabla completa. Expliquen por qué ese total cambia al sumar solo el resultado del filtro."
+  },
+  {
+    "objectID": "clase-2.html#evaluación-fuera-de-clase",
+    "href": "clase-2.html#evaluación-fuera-de-clase",
+    "title": "Clase 2: Vectores, listas, matrices y data frames",
+    "section": "Evaluación fuera de clase",
+    "text": "Evaluación fuera de clase\nTrabajo grupal I. Resuelvan los diez problemas en equipo fuera de clase.\nVer el material en el sitio original."
+  },
+  {
+    "objectID": "trabajo-grupal-1.html",
+    "href": "trabajo-grupal-1.html",
+    "title": "Trabajo grupal I",
+    "section": "",
+    "text": "Logo de R\nÍndice general del curso"
+  },
+  {
+    "objectID": "trabajo-grupal-1.html#indicaciones",
+    "href": "trabajo-grupal-1.html#indicaciones",
+    "title": "Trabajo grupal I",
+    "section": "Indicaciones",
+    "text": "Indicaciones\nResuelvan el trabajo fuera de clase, en equipos de dos o tres. Entreguen un solo archivo .R con los nombres del equipo. Cada problema vale 10 puntos, para un total de 100."
+  },
+  {
+    "objectID": "trabajo-grupal-1.html#ejercicios",
+    "href": "trabajo-grupal-1.html#ejercicios",
+    "title": "Trabajo grupal I",
+    "section": "Ejercicios",
+    "text": "Ejercicios\n\nComparen dos recorridos. Usen c(20, 35, NA, 25) y c(15, 30, 40, NA), en minutos. Calculen el promedio de los datos conocidos y el número de datos que usaron en cada caso. Digan qué recorrido parece más corto.\nRevisen el efecto de un dato faltante. Cambien el NA del primer recorrido por cero en un vector nuevo. Comparen el promedio nuevo con el original e indiquen por qué conviene reportar el faltante.\nOrganicen los datos. Creen una lista con los dos recorridos, la unidad y la fuente “Datos simulados”. Extraigan el primer recorrido con [] y con [[]]. Comprueben cuál resultado pueden usar para calcular un promedio.\nComparen los días de venta. Armen una matriz por filas con c(2, 3, 4, 5, 1, 2). Las filas son lunes y martes, y las columnas son Café, Té y Pan. Usen los totales por fila y por columna para identificar el día y el producto con más unidades.\nActualicen una venta. Dos panes más se vendieron el martes. Cambien el último 2 del vector de la matriz por 4 y vuelvan a calcular los totales. Anoten qué total por día y qué total por producto cambió y en cuánto.\nCalculen los ingresos. Creen un data frame con los productos Café, Té, Pan y Café, unidades 2, 3, 4 y 1, y precios unitarios 1500, 1200, 900 y 1500 colones. Calculen el ingreso por fila y señalen cuáles filas comparten producto y precio, pero tienen ingresos distintos.\nFiltren las ventas grandes. Muestren solo el producto y el ingreso de las ventas con al menos tres unidades. Comparen el ingreso de estas filas con el ingreso de toda la tabla.\nComprueben la diferencia. Muestren las ventas con menos de tres unidades. Sumen sus ingresos y verifiquen si explican la diferencia del problema anterior. Escriban qué incluye cada total.\nCambien el umbral. Vuelvan a filtrar la tabla para conservar las ventas con al menos dos unidades. Indiquen cuál venta se incorpora y en cuánto cambia el ingreso observado en las filas seleccionadas.\nComparen dos medidas. Identifiquen la venta con mayor cantidad y todas las ventas que alcancen el mayor ingreso. Indiquen si la venta de mayor cantidad está entre ellas y expliquen cómo influye el precio unitario.\n\nVer el material en el sitio original."
+  },
+  {
+    "objectID": "leccion-1.html",
+    "href": "leccion-1.html",
+    "title": "Clase 4. Analizando datos: los pingüinos",
+    "section": "",
+    "text": "¿Los pingüinos con aletas más largas también pesan más? Antes de abrir R, dibuje cómo se imagina el gráfico. En la tabla, cada fila es un pingüino. flipper_length_mm guarda el largo de la aleta, body_mass_g guarda la masa y species dice de qué especie es.\nVer las diapositivas."
+  },
+  {
+    "objectID": "leccion-1.html#agenda",
+    "href": "leccion-1.html#agenda",
+    "title": "Clase 4. Analizando datos: los pingüinos",
+    "section": "Agenda",
+    "text": "Agenda\nLa clase dura dos horas y media. Los enlaces llevan al código y a las instrucciones de cada actividad.\n\n\n\n\n\n\n\n\nMinutos\nModalidad\nActividad\n\n\n\n\n0–10\nPara empezar\nPredigan cómo se vería la relación entre longitud de aleta y masa. Revisen cómo ejecutar un bloque de R.\n\n\n10–32\nCon el grupo\nPingüinos. Inspeccione la tabla y haga el gráfico, primero sin color y luego por especie.\n\n\n32–45\nCon el grupo\nInventario. Compare el número de nombres únicos antes y después de limpiar espacios y mayúsculas con str_squish() y str_to_lower().\n\n\n45–75\nRecreo de 30 minutos\n\n\n\n75–105\nTrabajo en clase\nReclamos. En parejas, usen str_detect() y filtros para encontrar comentarios con dos temas o sin ninguno.\n\n\n105–130\nTrabajo en clase\nPingüinos. Cambien el eje X por longitud del pico y digan dónde se mezclan los puntos.\n\n\n130–140\nRevisamos los resultados\nUna pareja muestra una clasificación con más de un tema. Otra señala la evidencia de su observación en el gráfico.\n\n\n140–150\nCierre individual\nExpliquen qué representa un punto y describan un caso que una búsqueda por palabras podría clasificar mal."
+  },
+  {
+    "objectID": "leccion-1.html#qué-vamos-a-usar-en-clase",
+    "href": "leccion-1.html#qué-vamos-a-usar-en-clase",
+    "title": "Clase 4. Analizando datos: los pingüinos",
+    "section": "Qué vamos a usar en clase",
+    "text": "Qué vamos a usar en clase\n\nLo vemos en clase. Inventario con nombres inconsistentes.\nLo hacen en parejas. Reclamos de una tienda.\nPara practicar un poco más. Encuesta sobre transporte."
+  },
+  {
+    "objectID": "leccion-1.html#hagamos-el-gráfico-de-los-pingüinos",
+    "href": "leccion-1.html#hagamos-el-gráfico-de-los-pingüinos",
+    "title": "Clase 4. Analizando datos: los pingüinos",
+    "section": "Hagamos el gráfico de los pingüinos",
+    "text": "Hagamos el gráfico de los pingüinos\n\nDe dónde salen los datos y cómo se ven\n\nCada fila de palmerpenguins::penguins corresponde a un pingüino. Se registraron 344 pingüinos entre 2007 y 2009 en el archipiélago de Palmer. Estas son tres filas de la tabla.\n\n\n\nEspecie\nIsla\nLargo de aleta (mm)\nMasa (g)\n\n\n\n\nAdelie\nTorgersen\n181\n3 750\n\n\nChinstrap\nDream\n192\n3 500\n\n\nGentoo\nBiscoe\n211\n4 500\n\n\n\nIlustración de Allison Horst. Material de palmerpenguins.\n\nCorra el código hasta dim(). Busque una columna con números y otra con categorías.\nFíjese cuántos pingüinos quedaron fuera al exigir las dos medidas. Cuando salga el primer gráfico, ¿qué representa cada punto?\nPóngale un color a cada especie. Compare los puntos de cada color con el gráfico anterior y cuente qué patrón ve. ¿Qué pregunta queda abierta?\n\nlibrary(ggplot2)\n\npinguinos &lt;- palmerpenguins::penguins\nhead(pinguinos)\nnames(pinguinos)\ndim(pinguinos)\n\npinguinos_grafico &lt;- pinguinos[\n  complete.cases(pinguinos[c(\"flipper_length_mm\", \"body_mass_g\")]),\n]\nnrow(pinguinos) - nrow(pinguinos_grafico)\n\nggplot(pinguinos_grafico, aes(x = flipper_length_mm, y = body_mass_g)) +\n  geom_point()\n\nggplot(pinguinos_grafico, aes(x = flipper_length_mm, y = body_mass_g, color = species)) +\n  geom_point() +\n  labs(\n    title = \"Longitud de la aleta y masa corporal\",\n    x = \"Longitud de la aleta (mm)\",\n    y = \"Masa corporal (g)\",\n    color = \"Especie\"\n  )\nSi un pingüino tiene una aleta de 181 mm, busque 181 en el eje X. La masa le dice a qué altura poner el punto y la especie le da el color. Si cambia el eje X por el largo del pico, cada punto sigue siendo un pingüino. Use complete.cases() solo en las columnas que ocupa para dibujarlo.\n\n\nCómo se arma el gráfico, paso a paso\nCorran primero el bloque anterior para tener pinguinos_grafico. Pueden correr los bloques de abajo en orden y comparar cómo se ve el gráfico después de cada cambio.\n\n1. Indiquemos de dónde salen los datos\ndata recibe la tabla. En mapping, aes() relaciona x con el largo de la aleta y y con la masa. R ya sabe qué columnas usar. Nos falta decirle cómo dibujarlas.\nbase_pinguinos &lt;- ggplot(\n  data = pinguinos_grafico,\n  mapping = aes(x = flipper_length_mm, y = body_mass_g)\n)\nbase_pinguinos\n\n\n\n2. Dibujemos un punto por pingüino\n+ agrega una capa. geom_point() dibuja un punto por fila y usa las coordenadas que definimos en aes(). El primer pingüino se ubica en (181, 3 750).\npuntos_pinguinos &lt;- base_pinguinos +\n  geom_point()\n\npuntos_pinguinos\n\n\n\n3. Usemos un color para cada especie\ncolor = species va dentro de aes() porque el color depende de una columna. R elige un color para cada especie y agrega la leyenda. Las coordenadas de los puntos siguen iguales.\ncolores_pinguinos &lt;- base_pinguinos +\n  geom_point(aes(color = species))\n\ncolores_pinguinos\n\n\n\n4. Pongámosle nombres y unidades\nEn labs(), title pone el título, x y y cambian lo que se lee en los ejes, y color cambia el título de la leyenda. Los puntos conservan su posición y su color.\ngrafico_pinguinos &lt;- colores_pinguinos +\n  labs(\n    title = \"Longitud de la aleta y masa corporal\",\n    x = \"Longitud de la aleta (mm)\",\n    y = \"Masa corporal (g)\",\n    color = \"Especie\"\n  )\n\ngrafico_pinguinos\n\nEn parejas. Comparen base_pinguinos + geom_point(aes(color = species)) con base_pinguinos + geom_point(color = \"steelblue\"). Expliquen cuándo aparece la leyenda y qué pasa con las coordenadas."
+  },
+  {
+    "objectID": "leccion-1.html#clase-4-en-parejas-cambien-el-eje-x",
+    "href": "leccion-1.html#clase-4-en-parejas-cambien-el-eje-x",
+    "title": "Clase 4. Analizando datos: los pingüinos",
+    "section": "Clase 4 · En parejas, cambien el eje X",
+    "text": "Clase 4 · En parejas, cambien el eje X\nDescargar la práctica de la clase 4.\n\nUna persona escribe el código y la otra se fija en los nombres de las columnas. Hagan un gráfico con longitud del pico (bill_length_mm) en X y masa corporal en Y.\nAdapten la selección de casos completos a las dos columnas del nuevo gráfico. Agreguen título, unidades y color por especie.\nLuego cambien de puesto. Describan una zona en la que se superponen dos especies y citen valores aproximados de los ejes. Comparen su observación con otra pareja.\nPara cerrar. Escriba qué representa un punto, qué representa el color y una observación que el gráfico respalde."
+  },
+  {
+    "objectID": "leccion-1.html#clase-4-práctica-de-10-minutos.-cuántos-pingüinos-respaldan-el-gráfico",
+    "href": "leccion-1.html#clase-4-práctica-de-10-minutos.-cuántos-pingüinos-respaldan-el-gráfico",
+    "title": "Clase 4. Analizando datos: los pingüinos",
+    "section": "Clase 4 · Práctica de 10 minutos. ¿Cuántos pingüinos respaldan el gráfico?",
+    "text": "Clase 4 · Práctica de 10 minutos. ¿Cuántos pingüinos respaldan el gráfico?\nEn parejas, del minuto 120 al 130. Usen la tabla pinguinos que acabamos de ver.\nDescargar en R la práctica de la clase 4.\n\n2 min. Revisen pinguinos. Identifiquen la especie y las dos mediciones del gráfico.\n3 min. Creen una columna lógica que indique si ambas mediciones están disponibles.\n3 min. Resuman por especie el total, los registros con ambas medidas y los que quedaron fuera.\n2 min. Sumen los registros con ambas medidas. Expliquen por qué hay pingüinos sin punto.\n\nEntreguen la tabla por especie y una oración que explique por qué algunos pingüinos no salen en el gráfico."
+  },
+  {
+    "objectID": "leccion-1.html#clase-4-examen-parcial",
+    "href": "leccion-1.html#clase-4-examen-parcial",
+    "title": "Clase 4. Analizando datos: los pingüinos",
+    "section": "Clase 4 · Examen parcial",
+    "text": "Clase 4 · Examen parcial\nReclamos de una tienda\nDescargar plantilla en R. Examen parcial\nInstrucciones del Examen parcial. Ahí pueden ver qué se entrega y cómo se reparten los 10 puntos."
+  },
+  {
+    "objectID": "leccion-1.html#clase-4-tarea-opcional-sobre-el-pico",
+    "href": "leccion-1.html#clase-4-tarea-opcional-sobre-el-pico",
+    "title": "Clase 4. Analizando datos: los pingüinos",
+    "section": "Clase 4 · Tarea opcional sobre el pico",
+    "text": "Clase 4 · Tarea opcional sobre el pico\nDescargar en R: Dimensiones del pico\nTiempo estimado: 30–40 minutos. Haga un gráfico de longitud del pico frente a profundidad del pico (bill_depth_mm), con color por especie. Incluya título, ejes en milímetros y leyenda. Entregue un script y un PNG guardado con ggsave(), junto con tres oraciones sobre un patrón, una superposición y una pregunta que queda abierta.\n\n\n\nCriterio\nPuntos\n\n\n\n\nCódigo ejecutable y selección de columnas\n3\n\n\nGráfico con unidades, leyenda y título\n4\n\n\nInterpretación respaldada por el gráfico\n3\n\n\nTotal\n10\n\n\n\nO’Reilly · Data Visualization"
+  },
+  {
+    "objectID": "leccion-3.html",
+    "href": "leccion-3.html",
+    "title": "Clase 6. Analizando datos: enfermedades",
+    "section": "",
+    "text": "Imagine una tabla con los casos del año 2000: 3 para un grupo y 2 para otro. Si los dos números están en columnas distintas, ¿cómo los pondría en dos filas sin perder el año? Con los registros de who2 vamos a hacer eso mismo. En sp_m_014 van juntos el diagnóstico (baciloscopía pulmonar positiva), el sexo y la edad (0 a 14 años).\nVer las diapositivas."
+  },
+  {
+    "objectID": "leccion-3.html#agenda",
+    "href": "leccion-3.html#agenda",
+    "title": "Clase 6. Analizando datos: enfermedades",
+    "section": "Agenda",
+    "text": "Agenda\nLa clase dura dos horas y media. Los enlaces llevan al código y a las instrucciones de cada actividad.\n\n\n\n\n\n\n\n\nMinutos\nModalidad\nActividad\n\n\n\n\n0–10\nPara empezar\nEn la pizarra, conviertan dos columnas de mediciones en dos filas para un mismo año.\n\n\n10–27\nCon el grupo\nLluvia. Use pivot_longer() y compare el cero de una estación con el NA de la otra.\n\n\n27–45\nCon el grupo\nTuberculosis. Aplique el mismo patrón a who2; compruebe un año antes y después de transformar.\n\n\n45–75\nRecreo de 30 minutos\n\n\n\n75–100\nTrabajo en clase\nTalleres. Use pivot_wider() para comparar modalidades y explique la diferencia ausente de Excel.\n\n\n100–125\nTrabajo en clase\nSensores. Use complete() para hacer visibles las fechas faltantes y distinga las filas que agregó R de las lecturas ausentes.\n\n\n125–140\nRevisamos los resultados\nCada pareja presenta un control de su transformación. Si el grupo avanza rápido, use el ejemplo de códigos para separar sede y turno.\n\n\n140–150\nCierre individual\nDescriban una fila de la tabla larga y den un ejemplo de cero, NA o combinación ausente."
+  },
+  {
+    "objectID": "leccion-3.html#qué-vamos-a-usar-en-clase",
+    "href": "leccion-3.html#qué-vamos-a-usar-en-clase",
+    "title": "Clase 6. Analizando datos: enfermedades",
+    "section": "Qué vamos a usar en clase",
+    "text": "Qué vamos a usar en clase\n\nLo vemos en clase. Lluvia por estación.\nLo hacen en parejas. Inscripciones a talleres · Sensores y fechas sin lectura.\nPara practicar un poco más. Pedidos con códigos compuestos."
+  },
+  {
+    "objectID": "leccion-3.html#pasemos-los-registros-de-tuberculosis-a-filas",
+    "href": "leccion-3.html#pasemos-los-registros-de-tuberculosis-a-filas",
+    "title": "Clase 6. Analizando datos: enfermedades",
+    "section": "Pasemos los registros de tuberculosis a filas",
+    "text": "Pasemos los registros de tuberculosis a filas\n\nQuédese con Costa Rica. Ubique el año y las dos columnas que tienen los conteos.\nCorra pivot_longer() y cuente las filas. Escoja un año y revise que los dos valores coincidan con la tabla original.\nCorra el resumen y el gráfico. Un punto en cero indica que se registraron cero casos. Si en la tabla hay NA, ese valor queda sin punto.\n\nlibrary(dplyr)\nlibrary(tidyr)\nlibrary(ggplot2)\n\ncosta_rica &lt;- tidyr::who2 |&gt;\n  filter(country == \"Costa Rica\") |&gt;\n  select(year, sp_m_014, sp_f_014)\n\nregistros &lt;- costa_rica |&gt;\n  pivot_longer(\n    cols = -year,\n    names_to = \"grupo\",\n    values_to = \"casos\"\n  ) |&gt;\n  mutate(grupo = recode(grupo, sp_m_014 = \"Hombres\", sp_f_014 = \"Mujeres\"))\n\nhead(costa_rica)\nhead(registros)\nc(ancho = nrow(costa_rica), largo = nrow(registros))\n\nregistros |&gt;\n  group_by(grupo) |&gt;\n  summarise(\n    anios_con_dato = sum(!is.na(casos)),\n    anios_sin_dato = sum(is.na(casos)),\n    .groups = \"drop\"\n  )\n\nggplot(registros, aes(x = year, y = casos, color = grupo, shape = grupo)) +\n  geom_point(na.rm = TRUE) +\n  labs(\n    title = \"Registros de tuberculosis en Costa Rica, de 0 a 14 años\",\n    subtitle = \"Categoría con baciloscopía pulmonar positiva\",\n    x = \"Año\",\n    y = \"Casos registrados\",\n    color = \"Grupo\",\n    shape = \"Grupo\"\n  )\nBusque un número en la columna sp_m_014. Al pasar a formato largo, el año queda igual, sp_m_014 pasa a la columna grupo y el número pasa a casos. Después, recode() cambia el código por un nombre que se entiende al leer la tabla. En el resumen contamos los NA para saber cuántos años se pueden comparar.\nEn parejas. Busquen 1995 en la tabla original y después en registros. Señalen dónde quedaron los dos valores. En el gráfico, expliquen cómo se distinguiría un cero de un año sin dato."
+  },
+  {
+    "objectID": "leccion-3.html#clase-6-práctica-extra-con-otro-grupo-de-edad",
+    "href": "leccion-3.html#clase-6-práctica-extra-con-otro-grupo-de-edad",
+    "title": "Clase 6. Analizando datos: enfermedades",
+    "section": "Clase 6 · Práctica extra con otro grupo de edad",
+    "text": "Clase 6 · Práctica extra con otro grupo de edad\nDescargar la práctica de la clase 6.\n\nEn parejas, repitan el proceso para el grupo de 15 a 24 años. Usen sp_m_1524 y sp_f_1524 y actualicen el título.\nCuenten valores con y sin dato por grupo. Verifiquen un año en ambas tablas para comprobar que los conteos se conservaron.\nDescriban un año con datos en ambos grupos. Si los puntos se superponen, consulten los números de la tabla.\nPara cerrar. Describa una fila de la nueva tabla y la diferencia entre un cero y un NA."
+  },
+  {
+    "objectID": "leccion-3.html#clase-6-práctica-de-10-minutos.-se-conservan-el-cero-y-el-dato-faltante",
+    "href": "leccion-3.html#clase-6-práctica-de-10-minutos.-se-conservan-el-cero-y-el-dato-faltante",
+    "title": "Clase 6. Analizando datos: enfermedades",
+    "section": "Clase 6 · Práctica de 10 minutos. ¿Se conservan el cero y el dato faltante?",
+    "text": "Clase 6 · Práctica de 10 minutos. ¿Se conservan el cero y el dato faltante?\nEn parejas, del minuto 115 al 125. Usen la tabla lluvia_larga que trabajamos al inicio.\nDescargar en R la práctica de la clase 6.\n\n2 min. Revisen lluvia_larga. Identifiquen las columnas que guardan estación, mes y milímetros.\n3 min. Reconstruyan la tabla con pivot_wider(), con una fila por estación y una columna por mes.\n3 min. Localicen los dos registros de febrero en ambas tablas. Anoten qué valor se conserva para cada estación.\n2 min. Expliquen qué afirmación incorrecta harían sobre Paraíso si reemplazaran su NA por cero.\n\nEntreguen la tabla con los meses en columnas. Expliquen en dos oraciones qué significa el dato de febrero en cada estación."
+  },
+  {
+    "objectID": "leccion-3.html#clase-6-proyecto-final",
+    "href": "leccion-3.html#clase-6-proyecto-final",
+    "title": "Clase 6. Analizando datos: enfermedades",
+    "section": "Clase 6 · Proyecto final",
+    "text": "Clase 6 · Proyecto final\nLluvia y cobertura por estación\nDescargar plantilla en R. Proyecto final\nInstrucciones del Proyecto final. Ahí pueden ver qué se entrega y cómo se reparten los 10 puntos."
+  },
+  {
+    "objectID": "leccion-3.html#clase-6-tarea-opcional-con-los-registros-de-tuberculosis",
+    "href": "leccion-3.html#clase-6-tarea-opcional-con-los-registros-de-tuberculosis",
+    "title": "Clase 6. Analizando datos: enfermedades",
+    "section": "Clase 6 · Tarea opcional con los registros de tuberculosis",
+    "text": "Clase 6 · Tarea opcional con los registros de tuberculosis\nDescargar en R: Registros históricos de tuberculosis\nTiempo estimado: 45–60 minutos. Repita el análisis para Costa Rica con sp_m_2534 y sp_f_2534 (25 a 34 años). Entregue un script, un gráfico y una tabla con el número de años con y sin dato por grupo. Escriba un párrafo que compare ambos grupos en un año con datos para los dos y explique qué representan los conteos. Indique el año, los dos valores y la categoría diagnóstica.\n\n\n\nCriterio\nPuntos\n\n\n\n\nSelección de país, grupo de edad y estructura larga\n3\n\n\nTabla de disponibilidad y gráfico con etiquetas\n4\n\n\nComparación respaldada y explicación de los conteos\n3\n\n\nTotal\n10\n\n\n\nO’Reilly · Data Tidying"
+  },
+  {
+    "objectID": "diapositivas-1.html#agenda-150-minutos",
+    "href": "diapositivas-1.html#agenda-150-minutos",
+    "title": "Clase 4. Analizando datos: los pingüinos",
+    "section": "Agenda · 150 minutos",
+    "text": "Agenda · 150 minutos\n\n\n\nMinutos\nActividad\n\n\n\n\n0–10\nPredicción y RStudio\n\n\n10–32\nCon el grupo, pingüinos\n\n\n32–45\nCon el grupo, inventario\n\n\n45–75\nRecreo de 30 minutos\n\n\n75–105\nPráctica · reclamos\n\n\n105–130\nPráctica · gráfico del pico\n\n\n130–150\nRevisamos los resultados y salida individual"
+  },
+  {
+    "objectID": "diapositivas-1.html#los-pingüinos-de-la-tabla",
+    "href": "diapositivas-1.html#los-pingüinos-de-la-tabla",
+    "title": "Clase 4. Analizando datos: los pingüinos",
+    "section": "Los pingüinos de la tabla",
+    "text": "Los pingüinos de la tabla\n\nLa tabla tiene 344 pingüinos de tres especies. Las mediciones se recogieron entre 2007 y 2009 en el archipiélago de Palmer, en la Antártida.\nIlustración de Allison Horst. Material de palmerpenguins."
+  },
+  {
+    "objectID": "diapositivas-1.html#así-se-ven-tres-filas-reales",
+    "href": "diapositivas-1.html#así-se-ven-tres-filas-reales",
+    "title": "Clase 4. Analizando datos: los pingüinos",
+    "section": "Así se ven tres filas reales",
+    "text": "Así se ven tres filas reales\n\n\n\nEspecie\nIsla\nLargo de aleta (mm)\nMasa (g)\n\n\n\n\nAdelie\nTorgersen\n181\n3 750\n\n\nChinstrap\nDream\n192\n3 500\n\n\nGentoo\nBiscoe\n211\n4 500\n\n\n\nCada fila es un pingüino. También hay columnas con las medidas del pico, el sexo y el año. ¿Qué dos números de la primera fila se convierten en las coordenadas de un punto?"
+  },
+  {
+    "objectID": "diapositivas-1.html#qué-se-mide-en-cada-pingüino",
+    "href": "diapositivas-1.html#qué-se-mide-en-cada-pingüino",
+    "title": "Clase 4. Analizando datos: los pingüinos",
+    "section": "¿Qué se mide en cada pingüino?",
+    "text": "¿Qué se mide en cada pingüino?\n\nFila 1 de palmerpenguins::penguins · Adelia\n\n\n\nLargo de la aleta\nLargo del pico\nAltura del pico\n\n\n\n\n181 mm\n39,1 mm\n18,7 mm\n\n\n\n\nRelacione las tres flechas con flipper_length_mm, bill_length_mm y bill_depth_mm. La masa corporal se registra aparte, en gramos, en body_mass_g. La imagen generada es un esquema ilustrativo. Para los puntos de medición del pico en el estudio, consulte el esquema de palmerpenguins."
+  },
+  {
+    "objectID": "diapositivas-1.html#veamos-la-primera-fila-en-r",
+    "href": "diapositivas-1.html#veamos-la-primera-fila-en-r",
+    "title": "Clase 4. Analizando datos: los pingüinos",
+    "section": "Veamos la primera fila en R",
+    "text": "Veamos la primera fila en R\n# Cargue la tabla y elija las tres columnas de la imagen.\npinguinos &lt;- palmerpenguins::penguins\nmedidas &lt;- c(\n  \"flipper_length_mm\",\n  \"bill_length_mm\",\n  \"bill_depth_mm\"\n)\n\n# Dentro de [filas, columnas], 1 indica la primera fila.\npinguinos[1, medidas]\nEl 1 selecciona la primera fila. ¿Qué número corresponde a cada flecha de la imagen?"
+  },
+  {
+    "objectID": "diapositivas-1.html#qué-tamaños-aparecen-en-la-tabla",
+    "href": "diapositivas-1.html#qué-tamaños-aparecen-en-la-tabla",
+    "title": "Clase 4. Analizando datos: los pingüinos",
+    "section": "¿Qué tamaños aparecen en la tabla?",
+    "text": "¿Qué tamaños aparecen en la tabla?\n\n\n\nMedida\nMínimo observado\nMáximo observado\n\n\n\n\nAleta\n172 mm\n231 mm\n\n\nLargo del pico\n32,1 mm\n59,6 mm\n\n\nAltura del pico\n13,1 mm\n21,5 mm\n\n\nMasa corporal\n2 700 g\n6 300 g\n\n\n\nRangos de las mediciones disponibles en palmerpenguins::penguins.\nPara el grupo. Si una aleta mide 210 mm, ¿cuántos centímetros son? ¿Puede un punto del gráfico representar un pingüino que carece de esa medición?"
+  },
+  {
+    "objectID": "diapositivas-1.html#qué-forma-esperan-ver",
+    "href": "diapositivas-1.html#qué-forma-esperan-ver",
+    "title": "Clase 4. Analizando datos: los pingüinos",
+    "section": "¿Qué forma esperan ver?",
+    "text": "¿Qué forma esperan ver?\nImaginen un gráfico con longitud de la aleta en el eje X y masa corporal en el eje Y.\n\nDibujen cómo se verían los puntos si esperaran una asociación positiva.\nExpliquen qué representaría un solo punto.\nPredigan qué podría aportar el color por especie.\n\n\nDé dos minutos para dibujar antes de proyectar el código."
+  },
+  {
+    "objectID": "diapositivas-1.html#qué-trae-la-tabla",
+    "href": "diapositivas-1.html#qué-trae-la-tabla",
+    "title": "Clase 4. Analizando datos: los pingüinos",
+    "section": "¿Qué trae la tabla?",
+    "text": "¿Qué trae la tabla?\nlibrary(ggplot2)\n\n# Cargue la tabla para revisar sus observaciones.\npinguinos &lt;- palmerpenguins::penguins\nhead(pinguinos)   # Primeras filas\nnames(pinguinos)  # Nombres listos para usar en el código\ndim(pinguinos)    # Filas y columnas\n\n# Conserve filas con las dos coordenadas disponibles.\npinguinos_grafico &lt;- pinguinos[\n  complete.cases(pinguinos[c(\"flipper_length_mm\", \"body_mass_g\")]),\n]\nnrow(pinguinos) - nrow(pinguinos_grafico)\n¿Qué representa una fila? ¿Cuántas se omiten por mediciones que faltan?"
+  },
+  {
+    "objectID": "diapositivas-1.html#cuántos-pingüinos-podemos-graficar",
+    "href": "diapositivas-1.html#cuántos-pingüinos-podemos-graficar",
+    "title": "Clase 4. Analizando datos: los pingüinos",
+    "section": "¿Cuántos pingüinos podemos graficar?",
+    "text": "¿Cuántos pingüinos podemos graficar?\n\n\n\nEtapa\nFilas\n¿Qué representa una fila?\n\n\n\n\npinguinos\n344\nUn pingüino registrado\n\n\npinguinos_grafico\n342\nUn pingüino con aleta y masa registradas\n\n\n\nLas dos filas restantes carecen de al menos una de las dos coordenadas. Revisen ambos tamaños con nrow()."
+  },
+  {
+    "objectID": "diapositivas-1.html#indiquemos-de-dónde-salen-los-datos",
+    "href": "diapositivas-1.html#indiquemos-de-dónde-salen-los-datos",
+    "title": "Clase 4. Analizando datos: los pingüinos",
+    "section": "1. Indiquemos de dónde salen los datos",
+    "text": "1. Indiquemos de dónde salen los datos\nbase_pinguinos &lt;- ggplot(\n  data = pinguinos_grafico,\n  mapping = aes(x = flipper_length_mm, y = body_mass_g)\n)\nbase_pinguinos\ndata recibe la tabla. En mapping, aes() relaciona x con el largo de la aleta y y con la masa. R ya sabe qué columnas usar. Nos falta decirle cómo dibujarlas."
+  },
+  {
+    "objectID": "diapositivas-1.html#los-ejes-ya-están-escogidos",
+    "href": "diapositivas-1.html#los-ejes-ya-están-escogidos",
+    "title": "Clase 4. Analizando datos: los pingüinos",
+    "section": "Los ejes ya están escogidos",
+    "text": "Los ejes ya están escogidos\n\n¿Por qué todavía no hay puntos?"
+  },
+  {
+    "objectID": "diapositivas-1.html#dibujemos-un-punto-por-pingüino",
+    "href": "diapositivas-1.html#dibujemos-un-punto-por-pingüino",
+    "title": "Clase 4. Analizando datos: los pingüinos",
+    "section": "2. Dibujemos un punto por pingüino",
+    "text": "2. Dibujemos un punto por pingüino\npuntos_pinguinos &lt;- base_pinguinos +\n  geom_point()\n\npuntos_pinguinos\n+ agrega una capa. geom_point() dibuja un punto por fila y usa las coordenadas que definimos en aes(). El primer pingüino se ubica en (181, 3 750)."
+  },
+  {
+    "objectID": "diapositivas-1.html#todos-los-puntos-del-mismo-color",
+    "href": "diapositivas-1.html#todos-los-puntos-del-mismo-color",
+    "title": "Clase 4. Analizando datos: los pingüinos",
+    "section": "Todos los puntos del mismo color",
+    "text": "Todos los puntos del mismo color\n\n¿Dónde se ubica el pingüino de 181 mm y 3 750 g?"
+  },
+  {
+    "objectID": "diapositivas-1.html#usemos-un-color-para-cada-especie",
+    "href": "diapositivas-1.html#usemos-un-color-para-cada-especie",
+    "title": "Clase 4. Analizando datos: los pingüinos",
+    "section": "3. Usemos un color para cada especie",
+    "text": "3. Usemos un color para cada especie\ncolores_pinguinos &lt;- base_pinguinos +\n  geom_point(aes(color = species))\n\ncolores_pinguinos\ncolor = species va dentro de aes() porque el color depende de una columna. R elige un color para cada especie y agrega la leyenda. Las coordenadas de los puntos siguen iguales."
+  },
+  {
+    "objectID": "diapositivas-1.html#ya-podemos-distinguir-las-especies",
+    "href": "diapositivas-1.html#ya-podemos-distinguir-las-especies",
+    "title": "Clase 4. Analizando datos: los pingüinos",
+    "section": "Ya podemos distinguir las especies",
+    "text": "Ya podemos distinguir las especies\n\n¿Qué especies se superponen? ¿Dónde se nota?"
+  },
+  {
+    "objectID": "diapositivas-1.html#pongámosle-nombres-y-unidades",
+    "href": "diapositivas-1.html#pongámosle-nombres-y-unidades",
+    "title": "Clase 4. Analizando datos: los pingüinos",
+    "section": "4. Pongámosle nombres y unidades",
+    "text": "4. Pongámosle nombres y unidades\ngrafico_pinguinos &lt;- colores_pinguinos +\n  labs(\n    title = \"Longitud de la aleta y masa corporal\",\n    x = \"Longitud de la aleta (mm)\",\n    y = \"Masa corporal (g)\",\n    color = \"Especie\"\n  )\n\ngrafico_pinguinos\nEn labs(), title pone el título, x y y cambian lo que se lee en los ejes, y color cambia el título de la leyenda. Los puntos conservan su posición y su color."
+  },
+  {
+    "objectID": "diapositivas-1.html#el-gráfico-con-título-y-unidades",
+    "href": "diapositivas-1.html#el-gráfico-con-título-y-unidades",
+    "title": "Clase 4. Analizando datos: los pingüinos",
+    "section": "El gráfico con título y unidades",
+    "text": "El gráfico con título y unidades\n\n¿Dónde revisarían en qué unidad está la masa?"
+  },
+  {
+    "objectID": "diapositivas-1.html#en-parejas-qué-pasa-cuando-movemos-color",
+    "href": "diapositivas-1.html#en-parejas-qué-pasa-cuando-movemos-color",
+    "title": "Clase 4. Analizando datos: los pingüinos",
+    "section": "En parejas: ¿qué pasa cuando movemos color?",
+    "text": "En parejas: ¿qué pasa cuando movemos color?\nPrueben estas dos capas, una a la vez, con base_pinguinos.\nbase_pinguinos + geom_point(aes(color = species))\nbase_pinguinos + geom_point(color = \"steelblue\")\n¿Cuándo aparece la leyenda? Expliquen por qué las posiciones se mantienen. ## Arreglemos los nombres del inventario\nlibrary(dplyr)\nlibrary(stringr)\n\ninventario &lt;- tibble(\n  producto_original = c(\" Café molido \", \"CAFÉ  MOLIDO\", \"Té negro\",\n                        \" té negro \", \"Té verde\")\n) |&gt;\n  mutate(producto = str_to_lower( # Agrega la versión limpia.\n    str_squish(producto_original), locale = \"es\"\n  ))\n¿Qué quedará en la fila que originalmente decía «CAFÉ MOLIDO»?"
+  },
+  {
+    "objectID": "diapositivas-1.html#cuántos-productos-distintos-hay",
+    "href": "diapositivas-1.html#cuántos-productos-distintos-hay",
+    "title": "Clase 4. Analizando datos: los pingüinos",
+    "section": "¿Cuántos productos distintos hay?",
+    "text": "¿Cuántos productos distintos hay?\ninventario |&gt;\n  summarise( # Cuenta cadenas distintas antes y después.\n    antes = n_distinct(producto_original),\n    despues = n_distinct(producto)\n  )\n\ninventario |&gt; count(producto, sort = TRUE)\n¿Cuántos productos distintos esperan encontrar?\n\nPrimero ejecute str_squish() en dos cadenas de ejemplo. Después compare las cinco cadenas originales con los tres productos limpios."
+  },
+  {
+    "objectID": "diapositivas-1.html#el-inventario-antes-y-después",
+    "href": "diapositivas-1.html#el-inventario-antes-y-después",
+    "title": "Clase 4. Analizando datos: los pingüinos",
+    "section": "El inventario antes y después",
+    "text": "El inventario antes y después\n\n\n\n\n\n\n\n\nTexto original\nDespués de str_squish()\nDespués de str_to_lower()\n\n\n\n\n« Café molido »\nCafé molido\ncafé molido\n\n\n«CAFÉ MOLIDO»\nCAFÉ MOLIDO\ncafé molido\n\n\n\nSe conservan las 5 filas. Los nombres distintos pasan de 5 a 3. Las dos variantes de café cuentan bajo el mismo nombre limpio.\nCompruébenlo. Ejecuten select(inventario, producto_original, producto)."
+  },
+  {
+    "objectID": "diapositivas-1.html#en-parejas-sigamos-un-nombre-del-inventario",
+    "href": "diapositivas-1.html#en-parejas-sigamos-un-nombre-del-inventario",
+    "title": "Clase 4. Analizando datos: los pingüinos",
+    "section": "En parejas: sigamos un nombre del inventario",
+    "text": "En parejas: sigamos un nombre del inventario\nEscojan dos nombres que representan el mismo producto. Revisen cómo quedan después de quitar espacios y pasar a minúscula. ¿Cuántas filas se conservan?"
+  },
+  {
+    "objectID": "diapositivas-1.html#recreo-30-minutos",
+    "href": "diapositivas-1.html#recreo-30-minutos",
+    "title": "Clase 4. Analizando datos: los pingüinos",
+    "section": "Recreo · 30 minutos",
+    "text": "Recreo · 30 minutos\nCuando volvamos del recreo, abran el caso de reclamos de una tienda."
+  },
+  {
+    "objectID": "diapositivas-1.html#en-parejas-clasifiquemos-los-reclamos",
+    "href": "diapositivas-1.html#en-parejas-clasifiquemos-los-reclamos",
+    "title": "Clase 4. Analizando datos: los pingüinos",
+    "section": "En parejas: clasifiquemos los reclamos",
+    "text": "En parejas: clasifiquemos los reclamos\n30 minutos. Corran el código de preparación del caso de reclamos.\n\nConserven los comentarios que mencionan entrega y devolución.\nEncuentren los comentarios que no mencionan ninguno de los tres temas.\nSubrayen las palabras que activaron cada indicador.\n\nCompartan los comentarios resultantes y una limitación de buscar por palabras."
+  },
+  {
+    "objectID": "diapositivas-1.html#en-parejas-cambiemos-el-eje-x",
+    "href": "diapositivas-1.html#en-parejas-cambiemos-el-eje-x",
+    "title": "Clase 4. Analizando datos: los pingüinos",
+    "section": "En parejas: cambiemos el eje X",
+    "text": "En parejas: cambiemos el eje X\n15 minutos (105–120). Usen bill_length_mm en X y mantengan body_mass_g en Y.\n\nRevisen casos completos para las dos columnas que van a graficar.\nEtiqueten ambos ejes con sus unidades y usen color por especie.\nSeñalen la zona de superposición con valores aproximados."
+  },
+  {
+    "objectID": "diapositivas-1.html#clase-4-práctica-de-10-minutos.-cuántos-pingüinos-respaldan-el-gráfico",
+    "href": "diapositivas-1.html#clase-4-práctica-de-10-minutos.-cuántos-pingüinos-respaldan-el-gráfico",
+    "title": "Clase 4. Analizando datos: los pingüinos",
+    "section": "Clase 4 · Práctica de 10 minutos. ¿Cuántos pingüinos respaldan el gráfico?",
+    "text": "Clase 4 · Práctica de 10 minutos. ¿Cuántos pingüinos respaldan el gráfico?\nEn parejas, del minuto 120 al 130. Usen la tabla pinguinos que acabamos de ver.\nDescargar en R la práctica de la clase 4.\n\n2 min. Revisen pinguinos. Identifiquen la especie y las dos mediciones del gráfico.\n3 min. Creen una columna lógica que indique si ambas mediciones están disponibles.\n3 min. Resuman por especie el total, los registros con ambas medidas y los que quedaron fuera.\n2 min. Sumen los registros con ambas medidas. Expliquen por qué hay pingüinos sin punto.\n\nEntreguen la tabla por especie y una oración que explique por qué algunos pingüinos no salen en el gráfico."
+  },
+  {
+    "objectID": "diapositivas-1.html#para-cerrar",
+    "href": "diapositivas-1.html#para-cerrar",
+    "title": "Clase 4. Analizando datos: los pingüinos",
+    "section": "Para cerrar",
+    "text": "Para cerrar\n\n¿Qué representa un punto en su gráfico?\n¿Qué comentario podría activar una categoría aunque su sentido sea diferente? Escriban un ejemplo."
+  },
+  {
+    "objectID": "diapositivas-1.html#examen-parcial",
+    "href": "diapositivas-1.html#examen-parcial",
+    "title": "Clase 4. Analizando datos: los pingüinos",
+    "section": "Examen parcial",
+    "text": "Examen parcial\nReclamos de una tienda\nDescargar plantilla en R. Examen parcial\nAgreguen «DEVOLUCION por el cobro» y «Mejor atención». Repitan la limpieza y cuenten cuántos comentarios mencionan dos o más temas y cuántos no mencionan ninguno.\nEntreguen el script, una tabla con ambos conteos y una limitación de la clasificación. Instrucciones y criterios de evaluación."
+  },
+  {
+    "objectID": "diapositivas-1.html#materiales-de-la-clase",
+    "href": "diapositivas-1.html#materiales-de-la-clase",
+    "title": "Clase 4. Analizando datos: los pingüinos",
+    "section": "Materiales de la clase",
+    "text": "Materiales de la clase\nHorario, ejercicios y tarea · Laboratorio tidyverse"
+  },
+  {
+    "objectID": "diapositivas-3.html#agenda-150-minutos",
+    "href": "diapositivas-3.html#agenda-150-minutos",
+    "title": "Clase 6. Analizando datos: enfermedades",
+    "section": "Agenda · 150 minutos",
+    "text": "Agenda · 150 minutos\n\n\n\nMinutos\nActividad\n\n\n\n\n0–10\nTransformación en pizarra\n\n\n10–27\nCon el grupo, lluvia\n\n\n27–45\nCon el grupo, tuberculosis\n\n\n45–75\nRecreo de 30 minutos\n\n\n75–100\nPráctica · talleres\n\n\n100–125\nPráctica · sensores\n\n\n125–150\nRevisamos los resultados y salida individual"
+  },
+  {
+    "objectID": "diapositivas-3.html#qué-representa-una-columna-de-lluvia",
+    "href": "diapositivas-3.html#qué-representa-una-columna-de-lluvia",
+    "title": "Clase 6. Analizando datos: enfermedades",
+    "section": "¿Qué representa una columna de lluvia?",
+    "text": "¿Qué representa una columna de lluvia?\n\n\n\nIlustración generada\n\nEn la tabla ficticia de clase, una fila representa una estación. Cada columna mensual guarda un acumulado de lluvia en milímetros.\n¿Qué campo se repetirá cuando pasemos a una fila por estación y mes?"
+  },
+  {
+    "objectID": "diapositivas-3.html#una-estación-dos-meses",
+    "href": "diapositivas-3.html#una-estación-dos-meses",
+    "title": "Clase 6. Analizando datos: enfermedades",
+    "section": "Una estación, dos meses",
+    "text": "Una estación, dos meses\n\n\n\nEstación\nEnero\nFebrero\n\n\n\n\nCartago\n12 mm\n0 mm\n\n\n\nDibujen la misma información con una fila por mes. ¿Qué dato se repite? ¿Qué queda como nombre de columna?"
+  },
+  {
+    "objectID": "diapositivas-3.html#pongamos-los-meses-en-filas",
+    "href": "diapositivas-3.html#pongamos-los-meses-en-filas",
+    "title": "Clase 6. Analizando datos: enfermedades",
+    "section": "Pongamos los meses en filas",
+    "text": "Pongamos los meses en filas\nlibrary(dplyr)\nlibrary(tidyr)\n\nlluvia_ancha &lt;- tribble(\n  ~estacion, ~enero, ~febrero, ~marzo,\n  \"Cartago\",     12,       0,     25,\n  \"Paraíso\",     18,      NA,     32\n)\n\nlluvia_larga &lt;- lluvia_ancha |&gt;\n  pivot_longer( # Conserva estacion y apila los meses.\n    -estacion, names_to = \"mes\", values_to = \"lluvia_mm\"\n  )\n\nlluvia_larga\n¿Cuántas filas esperamos? ¿Qué diferencia hay entre 0 y NA?"
+  },
+  {
+    "objectID": "diapositivas-3.html#dos-estaciones-y-tres-meses-dan-seis-filas",
+    "href": "diapositivas-3.html#dos-estaciones-y-tres-meses-dan-seis-filas",
+    "title": "Clase 6. Analizando datos: enfermedades",
+    "section": "Dos estaciones y tres meses dan seis filas",
+    "text": "Dos estaciones y tres meses dan seis filas\n\n\nAntes · una fila por estación\n\n\n\nEstación\nEne\nFeb\nMar\n\n\n\n\nCartago\n12\n0\n25\n\n\nParaíso\n18\nNA\n32\n\n\n\n\nDespués · una fila por estación y mes\n\n\n\nEstación\nMes\nLluvia (mm)\n\n\n\n\nCartago\nenero\n12\n\n\nCartago\nfebrero\n0\n\n\nCartago\nmarzo\n25\n\n\nParaíso\nenero\n18\n\n\nParaíso\nfebrero\nNA\n\n\nParaíso\nmarzo\n32"
+  },
+  {
+    "objectID": "diapositivas-3.html#busquemos-el-mes-más-lluvioso",
+    "href": "diapositivas-3.html#busquemos-el-mes-más-lluvioso",
+    "title": "Clase 6. Analizando datos: enfermedades",
+    "section": "Busquemos el mes más lluvioso",
+    "text": "Busquemos el mes más lluvioso\nlluvia_larga |&gt;\n  filter(!is.na(lluvia_mm)) |&gt; # Conserva el cero y excluye NA.\n  group_by(estacion) |&gt;\n  slice_max(lluvia_mm, n = 1) |&gt; # El máximo se calcula por estación.\n  ungroup()\n¿Qué cambiaría si dos meses de una estación empatan?"
+  },
+  {
+    "objectID": "diapositivas-3.html#en-qué-mes-llovió-más-en-cada-estación",
+    "href": "diapositivas-3.html#en-qué-mes-llovió-más-en-cada-estación",
+    "title": "Clase 6. Analizando datos: enfermedades",
+    "section": "¿En qué mes llovió más en cada estación?",
+    "text": "¿En qué mes llovió más en cada estación?\n\n\n\nEstación\nMes\nLluvia (mm)\n\n\n\n\nCartago\nmarzo\n25\n\n\nParaíso\nmarzo\n32\n\n\n\nEl filtro de datos disponibles deja 5 de las 6 filas. Luego slice_max() compara los valores dentro de cada estación. El 0 sigue siendo un valor disponible."
+  },
+  {
+    "objectID": "diapositivas-3.html#en-parejas-sigamos-el-mes-de-febrero",
+    "href": "diapositivas-3.html#en-parejas-sigamos-el-mes-de-febrero",
+    "title": "Clase 6. Analizando datos: enfermedades",
+    "section": "En parejas: sigamos el mes de febrero",
+    "text": "En parejas: sigamos el mes de febrero\nBusquen Cartago y Paraíso en lluvia_larga, para febrero. Digan qué significa el valor de cada estación y cuál podría entrar en un cálculo."
+  },
+  {
+    "objectID": "diapositivas-3.html#quedémonos-con-los-datos-de-costa-rica",
+    "href": "diapositivas-3.html#quedémonos-con-los-datos-de-costa-rica",
+    "title": "Clase 6. Analizando datos: enfermedades",
+    "section": "Quedémonos con los datos de Costa Rica",
+    "text": "Quedémonos con los datos de Costa Rica\nlibrary(dplyr)\nlibrary(tidyr)\nlibrary(ggplot2)\n\ncosta_rica &lt;- tidyr::who2 |&gt;\n  filter(country == \"Costa Rica\") |&gt; # Una fila por año del país.\n  select(year, sp_m_014, sp_f_014) # Año y dos columnas de casos\n¿Qué información del grupo está guardada en los nombres de las columnas?"
+  },
+  {
+    "objectID": "diapositivas-3.html#cambiemos-la-tabla-y-revisemos-un-año",
+    "href": "diapositivas-3.html#cambiemos-la-tabla-y-revisemos-un-año",
+    "title": "Clase 6. Analizando datos: enfermedades",
+    "section": "Cambiemos la tabla y revisemos un año",
+    "text": "Cambiemos la tabla y revisemos un año\nregistros &lt;- costa_rica |&gt;\n  pivot_longer(\n    cols = -year, # year se repite para cada grupo.\n    names_to = \"grupo\", # Nombres de las columnas originales\n    values_to = \"casos\" # Números que estaban en las celdas\n  ) |&gt;\n  mutate(grupo = recode( # Reemplaza códigos por etiquetas.\n    grupo, sp_m_014 = \"Hombres\", sp_f_014 = \"Mujeres\"\n  ))\n\nhead(costa_rica)\nhead(registros)\nc(ancho = nrow(costa_rica), largo = nrow(registros))\nEscojan un año y revisen el mismo valor en las dos tablas."
+  },
+  {
+    "objectID": "diapositivas-3.html#el-mismo-año-en-las-dos-tablas",
+    "href": "diapositivas-3.html#el-mismo-año-en-las-dos-tablas",
+    "title": "Clase 6. Analizando datos: enfermedades",
+    "section": "El mismo año en las dos tablas",
+    "text": "El mismo año en las dos tablas\nAntes · una fila por año\n\n\n\nAño\nsp_m_014\nsp_f_014\n\n\n\n\n1995\n1\n2\n\n\n\nDespués · una fila por año y grupo\n\n\n\nAño\nGrupo\nCasos\n\n\n\n\n1995\nHombres\n1\n\n\n1995\nMujeres\n2\n\n\n\nEl mismo cambio aplicado a toda la tabla produce 68 filas a partir de 34."
+  },
+  {
+    "objectID": "diapositivas-3.html#cuántos-años-tienen-dato",
+    "href": "diapositivas-3.html#cuántos-años-tienen-dato",
+    "title": "Clase 6. Analizando datos: enfermedades",
+    "section": "¿Cuántos años tienen dato?",
+    "text": "¿Cuántos años tienen dato?\nregistros |&gt;\n  group_by(grupo) |&gt;\n  summarise(\n    anios_con_dato = sum(!is.na(casos)), # Incluye los ceros.\n    anios_sin_dato = sum(is.na(casos)),\n    .groups = \"drop\"\n  )\n¿Cuál es el denominador en cada grupo?"
+  },
+  {
+    "objectID": "diapositivas-3.html#años-con-dato-y-años-sin-dato",
+    "href": "diapositivas-3.html#años-con-dato-y-años-sin-dato",
+    "title": "Clase 6. Analizando datos: enfermedades",
+    "section": "Años con dato y años sin dato",
+    "text": "Años con dato y años sin dato\n\n\n\nGrupo\nAños con dato\nAños sin dato\n\n\n\n\nHombres\n17\n17\n\n\nMujeres\n17\n17\n\n\n\nEl gráfico usa los registros disponibles. En 1996, los dos grupos registraron 0, así que sus puntos se superponen en el eje. Un año con NA en ambos grupos queda sin punto."
+  },
+  {
+    "objectID": "diapositivas-3.html#dibujemos-los-casos-registrados",
+    "href": "diapositivas-3.html#dibujemos-los-casos-registrados",
+    "title": "Clase 6. Analizando datos: enfermedades",
+    "section": "Dibujemos los casos registrados",
+    "text": "Dibujemos los casos registrados\nggplot(registros, aes(year, casos, color = grupo, shape = grupo)) +\n  geom_point(na.rm = TRUE) + # Omite NA al dibujar.\n  labs(\n    title = \"Tuberculosis en Costa Rica, de 0 a 14 años\",\n    subtitle = \"Categoría con baciloscopía pulmonar positiva\",\n    x = \"Año\",\n    y = \"Casos registrados\",\n    color = \"Grupo\",\n    shape = \"Grupo\"\n  )\n¿Cómo distinguir un punto en cero de un año sin punto?"
+  },
+  {
+    "objectID": "diapositivas-3.html#leer-el-gráfico-de-costa-rica",
+    "href": "diapositivas-3.html#leer-el-gráfico-de-costa-rica",
+    "title": "Clase 6. Analizando datos: enfermedades",
+    "section": "Leer el gráfico de Costa Rica",
+    "text": "Leer el gráfico de Costa Rica\n\nElijan un año y verifiquen los conteos con la tabla larga."
+  },
+  {
+    "objectID": "diapositivas-3.html#en-parejas-sigamos-el-dato-de-1995",
+    "href": "diapositivas-3.html#en-parejas-sigamos-el-dato-de-1995",
+    "title": "Clase 6. Analizando datos: enfermedades",
+    "section": "En parejas: sigamos el dato de 1995",
+    "text": "En parejas: sigamos el dato de 1995\nLocalicen 1995 en la tabla original y en la tabla larga. Revisen si los dos conteos coinciden y expliquen cómo le contarían a otra persona qué significa una fila del gráfico."
+  },
+  {
+    "objectID": "diapositivas-3.html#recreo-30-minutos",
+    "href": "diapositivas-3.html#recreo-30-minutos",
+    "title": "Clase 6. Analizando datos: enfermedades",
+    "section": "Recreo · 30 minutos",
+    "text": "Recreo · 30 minutos\nCuando volvamos del recreo, abran los datos de inscripciones."
+  },
+  {
+    "objectID": "diapositivas-3.html#en-parejas-talleres-presenciales-y-virtuales",
+    "href": "diapositivas-3.html#en-parejas-talleres-presenciales-y-virtuales",
+    "title": "Clase 6. Analizando datos: enfermedades",
+    "section": "En parejas: talleres presenciales y virtuales",
+    "text": "En parejas: talleres presenciales y virtuales\n25 minutos. Ejecuten inscripciones a talleres y conviertan las modalidades en columnas con pivot_wider().\n\nCalculen Virtual - Presencial por taller.\nEncuentren una diferencia positiva y una negativa.\nExpliquen por qué Excel tiene un valor faltante."
+  },
+  {
+    "objectID": "diapositivas-3.html#en-parejas-busquemos-las-fechas-que-faltan",
+    "href": "diapositivas-3.html#en-parejas-busquemos-las-fechas-que-faltan",
+    "title": "Clase 6. Analizando datos: enfermedades",
+    "section": "En parejas: busquemos las fechas que faltan",
+    "text": "En parejas: busquemos las fechas que faltan\n15 minutos (100–115). Ejecuten sensores y fechas sin lectura y completen la serie diaria con complete().\n\nMuestren las combinaciones que se añadieron.\nMuestren las filas originales que ya tenían un NA.\nCuenten las dos clases de filas y preparen un control para compartir."
+  },
+  {
+    "objectID": "diapositivas-3.html#clase-6-práctica-de-10-minutos.-se-conservan-el-cero-y-el-dato-faltante",
+    "href": "diapositivas-3.html#clase-6-práctica-de-10-minutos.-se-conservan-el-cero-y-el-dato-faltante",
+    "title": "Clase 6. Analizando datos: enfermedades",
+    "section": "Clase 6 · Práctica de 10 minutos. ¿Se conservan el cero y el dato faltante?",
+    "text": "Clase 6 · Práctica de 10 minutos. ¿Se conservan el cero y el dato faltante?\nEn parejas, del minuto 115 al 125. Usen la tabla lluvia_larga que trabajamos al inicio.\nDescargar en R la práctica de la clase 6.\n\n2 min. Revisen lluvia_larga. Identifiquen las columnas que guardan estación, mes y milímetros.\n3 min. Reconstruyan la tabla con pivot_wider(), con una fila por estación y una columna por mes.\n3 min. Localicen los dos registros de febrero en ambas tablas. Anoten qué valor se conserva para cada estación.\n2 min. Expliquen qué afirmación incorrecta harían sobre Paraíso si reemplazaran su NA por cero.\n\nEntreguen la tabla con los meses en columnas. Expliquen en dos oraciones qué significa el dato de febrero en cada estación."
+  },
+  {
+    "objectID": "diapositivas-3.html#para-cerrar",
+    "href": "diapositivas-3.html#para-cerrar",
+    "title": "Clase 6. Analizando datos: enfermedades",
+    "section": "Para cerrar",
+    "text": "Para cerrar\nElijan una fila de la tabla larga y expliquen qué representa.\nDen un ejemplo de cero, valor ausente y combinación que faltaba en la tabla."
+  },
+  {
+    "objectID": "diapositivas-3.html#proyecto-final",
+    "href": "diapositivas-3.html#proyecto-final",
+    "title": "Clase 6. Analizando datos: enfermedades",
+    "section": "Proyecto final",
+    "text": "Proyecto final\nLluvia y cobertura por estación\nDescargar plantilla en R. Proyecto final\nAgreguen abril con 0 mm para Cartago y 20 mm para Paraíso.\nEntreguen un script, la tabla larga, un resumen de observaciones y suma registrada por estación, y la tabla ancha reconstruida. Expliquen qué pasa al comparar sumas que cubren distinto número de meses.\nInstrucciones y criterios de evaluación."
+  },
+  {
+    "objectID": "diapositivas-3.html#materiales-de-la-clase",
+    "href": "diapositivas-3.html#materiales-de-la-clase",
+    "title": "Clase 6. Analizando datos: enfermedades",
+    "section": "Materiales de la clase",
+    "text": "Materiales de la clase\nHorario, ejercicios y tarea · Laboratorio tidyverse"
+  },
+  {
+    "objectID": "diapositivas-clase-2.html#cómo-se-reparte-la-clase",
+    "href": "diapositivas-clase-2.html#cómo-se-reparte-la-clase",
+    "title": "Clase 2. Vectores, listas, matrices y data frames",
+    "section": "Cómo se reparte la clase",
+    "text": "Cómo se reparte la clase\n\n\n\nMinutos\nQué vamos a hacer\n\n\n\n\n0–35\nGuardar datos relacionados en una lista\n\n\n35–75\nOrganizar ventas en una matriz\n\n\n75–85\nRecreo de 10 minutos\n\n\n85–135\nTrabajar con una tabla de ventas\n\n\n135–150\nComentar las respuestas"
+  },
+  {
+    "objectID": "diapositivas-clase-2.html#qué-guarda-una-lista",
+    "href": "diapositivas-clase-2.html#qué-guarda-una-lista",
+    "title": "Clase 2. Vectores, listas, matrices y data frames",
+    "section": "¿Qué guarda una lista?",
+    "text": "¿Qué guarda una lista?\nficha &lt;- list(\n  fuente = \"Registro simulado de cafeterías\",\n  unidad_observacion = \"Transacción\",\n  moneda = \"CRC\",\n  precios = c(1500, 1200, 900)\n)\n\nnames(ficha)\nstr(ficha)\nCada elemento puede guardar algo distinto. moneda guarda texto y precios guarda tres números."
+  },
+  {
+    "objectID": "diapositivas-clase-2.html#un-par-de-corchetes-o-dos",
+    "href": "diapositivas-clase-2.html#un-par-de-corchetes-o-dos",
+    "title": "Clase 2. Vectores, listas, matrices y data frames",
+    "section": "¿Un par de corchetes o dos?",
+    "text": "¿Un par de corchetes o dos?\nficha[\"precios\"]          # Una lista con un elemento.\nficha[[\"precios\"]]        # El vector guardado en ese elemento.\nmean(ficha[[\"precios\"]])  # Promedio de los tres precios.\nCon [[]] obtenemos 1500, 1200 y 900 como números. El precio promedio es ₡1 200."
+  },
+  {
+    "objectID": "diapositivas-clase-2.html#en-parejas-agranden-la-ficha",
+    "href": "diapositivas-clase-2.html#en-parejas-agranden-la-ficha",
+    "title": "Clase 2. Vectores, listas, matrices y data frames",
+    "section": "En parejas: agranden la ficha",
+    "text": "En parejas: agranden la ficha\n\nAgreguen nota = \"Datos simulados\" al crear la lista.\nRevisen con names() que aparezca la nota.\nExtraigan los precios con [] y con [[]]. Comparen las dos salidas con str().\nSaquen el promedio y expliquen por qué usaron el vector para calcularlo."
+  },
+  {
+    "objectID": "diapositivas-clase-2.html#cómo-pasan-seis-números-a-una-matriz",
+    "href": "diapositivas-clase-2.html#cómo-pasan-seis-números-a-una-matriz",
+    "title": "Clase 2. Vectores, listas, matrices y data frames",
+    "section": "Cómo pasan seis números a una matriz",
+    "text": "Cómo pasan seis números a una matriz\nunidades &lt;- matrix(\n  c(2, 3, 4, 5, 1, 2),\n  nrow = 2, byrow = TRUE,\n  dimnames = list(c(\"lunes\", \"martes\"), c(\"cafe\", \"te\", \"pan\"))\n)\nunidades\nnrow pide dos filas. byrow = TRUE coloca primero 2, 3 y 4 en el lunes. dimnames les pone nombre a los días y productos."
+  },
+  {
+    "objectID": "diapositivas-clase-2.html#una-fila-es-un-día.-una-columna-es-un-producto.",
+    "href": "diapositivas-clase-2.html#una-fila-es-un-día.-una-columna-es-un-producto.",
+    "title": "Clase 2. Vectores, listas, matrices y data frames",
+    "section": "Una fila es un día. Una columna es un producto.",
+    "text": "Una fila es un día. Una columna es un producto.\ndim(unidades)\nunidades[1, 2]        # Lunes, té\nunidades[, \"cafe\"]    # Café en los dos días\nrowSums(unidades)     # Unidades por día\ncolSums(unidades)     # Unidades por producto\nEl lunes suma 9 unidades y el martes 8. Por producto salen 7 cafés, 4 tés y 6 panes."
+  },
+  {
+    "objectID": "diapositivas-clase-2.html#en-parejas-qué-totales-cambian",
+    "href": "diapositivas-clase-2.html#en-parejas-qué-totales-cambian",
+    "title": "Clase 2. Vectores, listas, matrices y data frames",
+    "section": "En parejas: ¿qué totales cambian?",
+    "text": "En parejas: ¿qué totales cambian?\n\nArmen la matriz y comprueben sus dimensiones con dim().\nBusquen con índices cuánto té se vendió el martes.\nCambien el 5 por 8. Digan qué total por día y por producto esperan que cambie.\nVuelvan a crear la matriz y revisen la predicción con rowSums() y colSums()."
+  },
+  {
+    "objectID": "diapositivas-clase-2.html#recreo-10-minutos",
+    "href": "diapositivas-clase-2.html#recreo-10-minutos",
+    "title": "Clase 2. Vectores, listas, matrices y data frames",
+    "section": "Recreo · 10 minutos",
+    "text": "Recreo · 10 minutos\nAl volver, vamos a poner los nombres, las cantidades y los precios en una misma tabla."
+  },
+  {
+    "objectID": "diapositivas-clase-2.html#tres-ventas-en-un-data-frame",
+    "href": "diapositivas-clase-2.html#tres-ventas-en-un-data-frame",
+    "title": "Clase 2. Vectores, listas, matrices y data frames",
+    "section": "Tres ventas en un data frame",
+    "text": "Tres ventas en un data frame\nventas_pequenas &lt;- data.frame(\n  producto = c(\"Café\", \"Té\", \"Pan\"),\n  unidades = c(2L, 3L, 4L),\n  precio_crc = c(1500, 1200, 900)\n)\nstr(ventas_pequenas)\nCada fila es una venta. Cada columna tiene un dato sobre esa venta. La columna de productos guarda texto y las de unidades y precio guardan números."
+  },
+  {
+    "objectID": "diapositivas-clase-2.html#calculemos-el-ingreso-y-escojamos-ventas",
+    "href": "diapositivas-clase-2.html#calculemos-el-ingreso-y-escojamos-ventas",
+    "title": "Clase 2. Vectores, listas, matrices y data frames",
+    "section": "Calculemos el ingreso y escojamos ventas",
+    "text": "Calculemos el ingreso y escojamos ventas\nventas_pequenas$ingreso_crc &lt;-\n  ventas_pequenas$unidades * ventas_pequenas$precio_crc\n\nventas_pequenas[\n  ventas_pequenas$unidades &gt;= 3,\n  c(\"producto\", \"ingreso_crc\")\n]\nsum(ventas_pequenas$ingreso_crc)\nEn tabla[filas, columnas] el filtro va antes de la coma. Salen Té y Pan, con ₡3 600 cada uno. La tabla completa suma ₡10 200."
+  },
+  {
+    "objectID": "diapositivas-clase-2.html#en-parejas-una-venta-más-de-café",
+    "href": "diapositivas-clase-2.html#en-parejas-una-venta-más-de-café",
+    "title": "Clase 2. Vectores, listas, matrices y data frames",
+    "section": "En parejas: una venta más de café",
+    "text": "En parejas: una venta más de café\n\nAgreguen una venta de tres cafés a ₡1 500 cada uno. Extiendan los tres vectores.\nRevisen con str() cuántas filas hay y qué tipo tiene cada columna.\nCalculen los ingresos y muestren las ventas de tres unidades o más. ¿Sale la venta nueva?\nComparen el ingreso de toda la tabla con el de las filas que quedaron después del filtro."
+  },
+  {
+    "objectID": "diapositivas-clase-2.html#para-después-de-clase",
+    "href": "diapositivas-clase-2.html#para-después-de-clase",
+    "title": "Clase 2. Vectores, listas, matrices y data frames",
+    "section": "Para después de clase",
+    "text": "Para después de clase\n\nClase 2, con los ejemplos completos\nTrabajo grupal I, para resolver en equipos."
+  },
+  {
+    "objectID": "diapositivas-0.html#cómo-leemos-tibbletribble",
+    "href": "diapositivas-0.html#cómo-leemos-tibbletribble",
+    "title": "Clase 3. Primeros pasos con dplyr",
+    "section": "¿Cómo leemos tibble::tribble()?",
+    "text": "¿Cómo leemos tibble::tribble()?\njuegos_ejemplo &lt;- tibble::tribble(\n  ~juego,   ~minutos, ~puntos,\n  \"Órbita\",       12,     150,\n  \"Isla\",         25,     330\n)\n\njuegos_ejemplo\n\ntibble::tribble() usa la función tribble() del paquete tibble.\n~juego, ~minutos y ~puntos son los encabezados.\nEscribimos una partida por línea, con los datos en ese mismo orden.\n\nEn parejas. ¿Dónde pondrían NA si a Isla le faltara el puntaje?"
+  }
+]

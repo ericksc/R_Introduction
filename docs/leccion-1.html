@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="es" xml:lang="es"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.8.27">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Clase 4. Analizando datos: los pingüinos – Introducción a R</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/axe/axe-check.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-ed96de9b727972fe78a7b5d16c58bf87.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-9859d952baf36b9a7db628bbb9f3169e.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No se han encontrado resultados",
+    "search-matching-documents-text": "documentos encontrados",
+    "search-copy-link-title": "Copiar el enlace en la búsqueda",
+    "search-hide-matches-text": "Ocultar resultados adicionales",
+    "search-more-match-text": "resultado adicional en este documento",
+    "search-more-matches-text": "resultados adicionales en este documento",
+    "search-clear-button-title": "Borrar",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancelar",
+    "search-submit-button-title": "Enviar",
+    "search-label": "Buscar"
+  }
+}</script>
+
+
+</head>
+
+<body class="nav-fixed quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="./index.html">
+    <span class="navbar-title">Introducción a R</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Buscar"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Navegación de palanca" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="./index.html"> 
+<span class="menu-text">Inicio</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./clase-1.html"> 
+<span class="menu-text">Clase 1 · Tipos de datos</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./clase-2.html"> 
+<span class="menu-text">Clase 2 · Estructuras de datos</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./leccion-0.html"> 
+<span class="menu-text">Clase 3 · Primeros pasos con dplyr</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link active" href="./leccion-1.html" aria-current="page"> 
+<span class="menu-text">Clase 4 · Pingüinos</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./leccion-2.html"> 
+<span class="menu-text">Clase 5 · Vuelos</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./leccion-3.html"> 
+<span class="menu-text">Clase 6 · Enfermedades</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./laboratorio-tidyverse.html"> 
+<span class="menu-text">Laboratorio tidyverse</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">En esta página</h2>
+   
+  <ul>
+  <li><a href="#agenda" id="toc-agenda" class="nav-link active" data-scroll-target="#agenda">Agenda</a></li>
+  <li><a href="#qué-vamos-a-usar-en-clase" id="toc-qué-vamos-a-usar-en-clase" class="nav-link" data-scroll-target="#qué-vamos-a-usar-en-clase">Qué vamos a usar en clase</a></li>
+  <li><a href="#hagamos-el-gráfico-de-los-pingüinos" id="toc-hagamos-el-gráfico-de-los-pingüinos" class="nav-link" data-scroll-target="#hagamos-el-gráfico-de-los-pingüinos">Hagamos el gráfico de los pingüinos</a>
+  <ul class="collapse">
+  <li><a href="#de-dónde-salen-los-datos-y-cómo-se-ven" id="toc-de-dónde-salen-los-datos-y-cómo-se-ven" class="nav-link" data-scroll-target="#de-dónde-salen-los-datos-y-cómo-se-ven">De dónde salen los datos y cómo se ven</a></li>
+  <li><a href="#cómo-se-arma-el-gráfico-paso-a-paso" id="toc-cómo-se-arma-el-gráfico-paso-a-paso" class="nav-link" data-scroll-target="#cómo-se-arma-el-gráfico-paso-a-paso">Cómo se arma el gráfico, paso a paso</a></li>
+  </ul></li>
+  <li><a href="#clase-4-en-parejas-cambien-el-eje-x" id="toc-clase-4-en-parejas-cambien-el-eje-x" class="nav-link" data-scroll-target="#clase-4-en-parejas-cambien-el-eje-x">Clase 4 · En parejas, cambien el eje X</a></li>
+  <li><a href="#clase-4-práctica-de-10-minutos.-cuántos-pingüinos-respaldan-el-gráfico" id="toc-clase-4-práctica-de-10-minutos.-cuántos-pingüinos-respaldan-el-gráfico" class="nav-link" data-scroll-target="#clase-4-práctica-de-10-minutos.-cuántos-pingüinos-respaldan-el-gráfico">Clase 4 · Práctica de 10 minutos. ¿Cuántos pingüinos respaldan el gráfico?</a></li>
+  <li><a href="#clase-4-examen-parcial" id="toc-clase-4-examen-parcial" class="nav-link" data-scroll-target="#clase-4-examen-parcial">Clase 4 · Examen parcial</a></li>
+  <li><a href="#clase-4-tarea-opcional-sobre-el-pico" id="toc-clase-4-tarea-opcional-sobre-el-pico" class="nav-link" data-scroll-target="#clase-4-tarea-opcional-sobre-el-pico">Clase 4 · Tarea opcional sobre el pico</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Clase 4. Analizando datos: los pingüinos</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>¿Los pingüinos con aletas más largas también pesan más? Antes de abrir R, dibuje cómo se imagina el gráfico. En la tabla, cada fila es un pingüino. <code>flipper_length_mm</code> guarda el largo de la aleta, <code>body_mass_g</code> guarda la masa y <code>species</code> dice de qué especie es.</p>
+<p><a href="./diapositivas-1.html">Ver las diapositivas</a>.</p>
+<section id="agenda" class="level2">
+<h2 class="anchored" data-anchor-id="agenda">Agenda</h2>
+<p>La clase dura dos horas y media. Los enlaces llevan al código y a las instrucciones de cada actividad.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Minutos</th>
+<th>Modalidad</th>
+<th>Actividad</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0–10</td>
+<td>Para empezar</td>
+<td>Predigan cómo se vería la relación entre longitud de aleta y masa. Revisen cómo ejecutar un bloque de R.</td>
+</tr>
+<tr class="even">
+<td>10–32</td>
+<td>Con el grupo</td>
+<td><strong>Pingüinos.</strong> Inspeccione la tabla y haga el gráfico, primero sin color y luego por especie.</td>
+</tr>
+<tr class="odd">
+<td>32–45</td>
+<td>Con el grupo</td>
+<td><strong>Inventario.</strong> Compare el número de nombres únicos antes y después de limpiar espacios y mayúsculas con <code>str_squish()</code> y <code>str_to_lower()</code>.</td>
+</tr>
+<tr class="even">
+<td>45–75</td>
+<td>Recreo de 30 minutos</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>75–105</td>
+<td>Trabajo en clase</td>
+<td><strong>Reclamos.</strong> En parejas, usen <code>str_detect()</code> y filtros para encontrar comentarios con dos temas o sin ninguno.</td>
+</tr>
+<tr class="even">
+<td>105–130</td>
+<td>Trabajo en clase</td>
+<td><strong>Pingüinos.</strong> Cambien el eje X por longitud del pico y digan dónde se mezclan los puntos.</td>
+</tr>
+<tr class="odd">
+<td>130–140</td>
+<td>Revisamos los resultados</td>
+<td>Una pareja muestra una clasificación con más de un tema. Otra señala la evidencia de su observación en el gráfico.</td>
+</tr>
+<tr class="even">
+<td>140–150</td>
+<td>Cierre individual</td>
+<td>Expliquen qué representa un punto y describan un caso que una búsqueda por palabras podría clasificar mal.</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="qué-vamos-a-usar-en-clase" class="level2">
+<h2 class="anchored" data-anchor-id="qué-vamos-a-usar-en-clase">Qué vamos a usar en clase</h2>
+<ul>
+<li><strong>Lo vemos en clase.</strong> <a href="./laboratorio-tidyverse.html#inventario-con-nombres-inconsistentes">Inventario con nombres inconsistentes</a>.</li>
+<li><strong>Lo hacen en parejas.</strong> <a href="./laboratorio-tidyverse.html#reclamos-de-una-tienda">Reclamos de una tienda</a>.</li>
+<li><strong>Para practicar un poco más.</strong> <a href="./laboratorio-tidyverse.html#encuesta-sobre-transporte">Encuesta sobre transporte</a>.</li>
+</ul>
+</section>
+<section id="hagamos-el-gráfico-de-los-pingüinos" class="level2">
+<h2 class="anchored" data-anchor-id="hagamos-el-gráfico-de-los-pingüinos">Hagamos el gráfico de los pingüinos</h2>
+<section id="de-dónde-salen-los-datos-y-cómo-se-ven" class="level3">
+<h3 class="anchored" data-anchor-id="de-dónde-salen-los-datos-y-cómo-se-ven">De dónde salen los datos y cómo se ven</h3>
+<p><img src="imagenes/pinguinos-palmer-especies.png" class="img-fluid" style="width:75.0%" alt="Adelie, Chinstrap y Gentoo, las tres especies de palmerpenguins."></p>
+<p>Cada fila de <code>palmerpenguins::penguins</code> corresponde a un pingüino. Se registraron <strong>344 pingüinos</strong> entre 2007 y 2009 en el archipiélago de Palmer. Estas son tres filas de la tabla.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Especie</th>
+<th>Isla</th>
+<th style="text-align: right;">Largo de aleta (mm)</th>
+<th style="text-align: right;">Masa (g)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Adelie</td>
+<td>Torgersen</td>
+<td style="text-align: right;">181</td>
+<td style="text-align: right;">3 750</td>
+</tr>
+<tr class="even">
+<td>Chinstrap</td>
+<td>Dream</td>
+<td style="text-align: right;">192</td>
+<td style="text-align: right;">3 500</td>
+</tr>
+<tr class="odd">
+<td>Gentoo</td>
+<td>Biscoe</td>
+<td style="text-align: right;">211</td>
+<td style="text-align: right;">4 500</td>
+</tr>
+</tbody>
+</table>
+<p>Ilustración de Allison Horst. <a href="https://allisonhorst.github.io/palmerpenguins/articles/art.html">Material de palmerpenguins</a>.</p>
+<ol type="1">
+<li>Corra el código hasta <code>dim()</code>. Busque una columna con números y otra con categorías.</li>
+<li>Fíjese cuántos pingüinos quedaron fuera al exigir las dos medidas. Cuando salga el primer gráfico, ¿qué representa cada punto?</li>
+<li>Póngale un color a cada especie. Compare los puntos de cada color con el gráfico anterior y cuente qué patrón ve. ¿Qué pregunta queda abierta?</li>
+</ol>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ggplot2)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>pinguinos <span class="ot">&lt;-</span> palmerpenguins<span class="sc">::</span>penguins</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(pinguinos)</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(pinguinos)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="fu">dim</span>(pinguinos)</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>pinguinos_grafico <span class="ot">&lt;-</span> pinguinos[</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">complete.cases</span>(pinguinos[<span class="fu">c</span>(<span class="st">"flipper_length_mm"</span>, <span class="st">"body_mass_g"</span>)]),</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>]</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="fu">nrow</span>(pinguinos) <span class="sc">-</span> <span class="fu">nrow</span>(pinguinos_grafico)</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(pinguinos_grafico, <span class="fu">aes</span>(<span class="at">x =</span> flipper_length_mm, <span class="at">y =</span> body_mass_g)) <span class="sc">+</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>()</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(pinguinos_grafico, <span class="fu">aes</span>(<span class="at">x =</span> flipper_length_mm, <span class="at">y =</span> body_mass_g, <span class="at">color =</span> species)) <span class="sc">+</span></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>() <span class="sc">+</span></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"Longitud de la aleta y masa corporal"</span>,</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"Longitud de la aleta (mm)"</span>,</span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"Masa corporal (g)"</span>,</span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>    <span class="at">color =</span> <span class="st">"Especie"</span></span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Si un pingüino tiene una aleta de 181 mm, busque 181 en el eje X. La masa le dice a qué altura poner el punto y la especie le da el color. Si cambia el eje X por el largo del pico, cada punto sigue siendo un pingüino. Use <code>complete.cases()</code> solo en las columnas que ocupa para dibujarlo.</p>
+</section>
+<section id="cómo-se-arma-el-gráfico-paso-a-paso" class="level3">
+<h3 class="anchored" data-anchor-id="cómo-se-arma-el-gráfico-paso-a-paso">Cómo se arma el gráfico, paso a paso</h3>
+<p>Corran primero el bloque anterior para tener <code>pinguinos_grafico</code>. Pueden correr los bloques de abajo en orden y comparar cómo se ve el gráfico después de cada cambio.</p>
+<section id="indiquemos-de-dónde-salen-los-datos" class="level4">
+<h4 class="anchored" data-anchor-id="indiquemos-de-dónde-salen-los-datos">1. Indiquemos de dónde salen los datos</h4>
+<p><code>data</code> recibe la tabla. En <code>mapping</code>, <code>aes()</code> relaciona <code>x</code> con el largo de la aleta y <code>y</code> con la masa. R ya sabe qué columnas usar. Nos falta decirle cómo dibujarlas.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>base_pinguinos <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> pinguinos_grafico,</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">mapping =</span> <span class="fu">aes</span>(<span class="at">x =</span> flipper_length_mm, <span class="at">y =</span> body_mass_g)</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>base_pinguinos</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<p><img src="imagenes/pinguinos-paso-1.png" class="img-fluid" style="width:70.0%" alt="Panel inicial de ggplot, con títulos de ejes y sin puntos."></p>
+</section>
+<section id="dibujemos-un-punto-por-pingüino" class="level4">
+<h4 class="anchored" data-anchor-id="dibujemos-un-punto-por-pingüino">2. Dibujemos un punto por pingüino</h4>
+<p><code>+</code> agrega una capa. <code>geom_point()</code> dibuja un punto por fila y usa las coordenadas que definimos en <code>aes()</code>. El primer pingüino se ubica en <strong>(181, 3 750)</strong>.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>puntos_pinguinos <span class="ot">&lt;-</span> base_pinguinos <span class="sc">+</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>()</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>puntos_pinguinos</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<p><img src="diapositivas-pinguinos-sin-color.png" class="img-fluid" style="width:70.0%" alt="Gráfico de dispersión con puntos de un solo color."></p>
+</section>
+<section id="usemos-un-color-para-cada-especie" class="level4">
+<h4 class="anchored" data-anchor-id="usemos-un-color-para-cada-especie">3. Usemos un color para cada especie</h4>
+<p><code>color = species</code> va dentro de <code>aes()</code> porque el color depende de una columna. R elige un color para cada especie y agrega la leyenda. Las coordenadas de los puntos siguen iguales.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>colores_pinguinos <span class="ot">&lt;-</span> base_pinguinos <span class="sc">+</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="fu">aes</span>(<span class="at">color =</span> species))</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>colores_pinguinos</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<p><img src="imagenes/pinguinos-paso-3.png" class="img-fluid" style="width:70.0%" alt="Gráfico de dispersión con colores por especie y los nombres originales de los ejes."></p>
+</section>
+<section id="pongámosle-nombres-y-unidades" class="level4">
+<h4 class="anchored" data-anchor-id="pongámosle-nombres-y-unidades">4. Pongámosle nombres y unidades</h4>
+<p>En <code>labs()</code>, <code>title</code> pone el título, <code>x</code> y <code>y</code> cambian lo que se lee en los ejes, y <code>color</code> cambia el título de la leyenda. Los puntos conservan su posición y su color.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>grafico_pinguinos <span class="ot">&lt;-</span> colores_pinguinos <span class="sc">+</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"Longitud de la aleta y masa corporal"</span>,</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"Longitud de la aleta (mm)"</span>,</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"Masa corporal (g)"</span>,</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">color =</span> <span class="st">"Especie"</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>grafico_pinguinos</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<p><img src="diapositivas-pinguinos.png" class="img-fluid" style="width:70.0%" alt="Gráfico final con las especies en la leyenda y las unidades de los ejes."></p>
+<p><strong>En parejas.</strong> Comparen <code>base_pinguinos + geom_point(aes(color = species))</code> con <code>base_pinguinos + geom_point(color = "steelblue")</code>. Expliquen cuándo aparece la leyenda y qué pasa con las coordenadas.</p>
+</section>
+</section>
+</section>
+<section id="clase-4-en-parejas-cambien-el-eje-x" class="level2">
+<h2 class="anchored" data-anchor-id="clase-4-en-parejas-cambien-el-eje-x">Clase 4 · En parejas, cambien el eje X</h2>
+<p><a href="practica-1.R">Descargar la práctica de la clase 4</a>.</p>
+<ol type="1">
+<li>Una persona escribe el código y la otra se fija en los nombres de las columnas. Hagan un gráfico con longitud del pico (<code>bill_length_mm</code>) en X y masa corporal en Y.</li>
+<li>Adapten la selección de casos completos a las <strong>dos columnas del nuevo gráfico</strong>. Agreguen título, unidades y color por especie.</li>
+<li>Luego cambien de puesto. Describan una zona en la que se superponen dos especies y citen valores aproximados de los ejes. Comparen su observación con otra pareja.</li>
+<li><strong>Para cerrar.</strong> Escriba qué representa un punto, qué representa el color y una observación que el gráfico respalde.</li>
+</ol>
+</section>
+<section id="clase-4-práctica-de-10-minutos.-cuántos-pingüinos-respaldan-el-gráfico" class="level2">
+<h2 class="anchored" data-anchor-id="clase-4-práctica-de-10-minutos.-cuántos-pingüinos-respaldan-el-gráfico">Clase 4 · Práctica de 10 minutos. ¿Cuántos pingüinos respaldan el gráfico?</h2>
+<p><strong>En parejas, del minuto 120 al 130.</strong> Usen la tabla <code>pinguinos</code> que acabamos de ver.</p>
+<p><a href="practica-breve-4.R" download="practica-breve-4.R">Descargar en R la práctica de la clase 4</a>.</p>
+<ol type="1">
+<li><strong>2 min.</strong> Revisen <code>pinguinos</code>. Identifiquen la especie y las dos mediciones del gráfico.</li>
+<li><strong>3 min.</strong> Creen una columna lógica que indique si ambas mediciones están disponibles.</li>
+<li><strong>3 min.</strong> Resuman por especie el total, los registros con ambas medidas y los que quedaron fuera.</li>
+<li><strong>2 min.</strong> Sumen los registros con ambas medidas. Expliquen por qué hay pingüinos sin punto.</li>
+</ol>
+<p>Entreguen la tabla por especie y una oración que explique por qué algunos pingüinos no salen en el gráfico.</p>
+</section>
+<section id="clase-4-examen-parcial" class="level2">
+<h2 class="anchored" data-anchor-id="clase-4-examen-parcial">Clase 4 · Examen parcial</h2>
+<p><strong>Reclamos de una tienda</strong></p>
+<p><a href="tarea-4.R" download="tarea-4.R">Descargar plantilla en R. Examen parcial</a></p>
+<p><a href="./laboratorio-tidyverse.html#reclamos-auditar-una-clasificación">Instrucciones del Examen parcial</a>. Ahí pueden ver qué se entrega y cómo se reparten los 10 puntos.</p>
+</section>
+<section id="clase-4-tarea-opcional-sobre-el-pico" class="level2">
+<h2 class="anchored" data-anchor-id="clase-4-tarea-opcional-sobre-el-pico">Clase 4 · Tarea opcional sobre el pico</h2>
+<p><a href="tarea-4-pinguinos.R" download="tarea-4-pinguinos.R">Descargar en R: Dimensiones del pico</a></p>
+<p><strong>Tiempo estimado: 30–40 minutos.</strong> Haga un gráfico de longitud del pico frente a profundidad del pico (<code>bill_depth_mm</code>), con color por especie. Incluya título, ejes en milímetros y leyenda. Entregue un script y un PNG guardado con <code>ggsave()</code>, junto con tres oraciones sobre un patrón, una superposición y una pregunta que queda abierta.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Criterio</th>
+<th style="text-align: right;">Puntos</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Código ejecutable y selección de columnas</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr class="even">
+<td>Gráfico con unidades, leyenda y título</td>
+<td style="text-align: right;">4</td>
+</tr>
+<tr class="odd">
+<td>Interpretación respaldada por el gráfico</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr class="even">
+<td>Total</td>
+<td style="text-align: right;">10</td>
+</tr>
+</tbody>
+</table>
+<p><a href="https://www.oreilly.com/library/view/r-for-data/9781492097396/ch01.html">O’Reilly · Data Visualization</a></p>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copiado");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copiado");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

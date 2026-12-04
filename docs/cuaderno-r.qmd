@@ -1,0 +1,108 @@
+---
+title: "Cuaderno ejecutable · Introducción a R"
+format:
+  html:
+    toc: true
+engine: knitr
+execute:
+  warning: false
+---
+
+Instale primero `knitr`, `rmarkdown` y los paquetes del índice. Abra este archivo en RStudio y ejecute los bloques uno a uno, o use **Render** para generar el cuaderno con los resultados. Las consignas y las tareas están en las páginas de cada lección.
+
+## Clase 4. Veamos las medidas de los pingüinos
+
+```{r}
+library(ggplot2)
+
+pinguinos <- palmerpenguins::penguins
+head(pinguinos)
+names(pinguinos)
+dim(pinguinos)
+
+pinguinos_grafico <- pinguinos[
+  complete.cases(pinguinos[c("flipper_length_mm", "body_mass_g")]),
+]
+nrow(pinguinos) - nrow(pinguinos_grafico)
+
+print(ggplot(pinguinos_grafico, aes(x = flipper_length_mm, y = body_mass_g)) +
+  geom_point())
+
+print(ggplot(pinguinos_grafico, aes(x = flipper_length_mm, y = body_mass_g, color = species)) +
+  geom_point() +
+  labs(
+    title = "Longitud de la aleta y masa corporal",
+    x = "Longitud de la aleta (mm)",
+    y = "Masa corporal (g)",
+    color = "Especie"
+  ))
+```
+
+## Clase 5. Calculemos los atrasos por aerolínea
+
+```{r}
+library(dplyr)
+
+vuelos <- nycflights13::flights
+head(select(vuelos, carrier, origin, dep_delay))
+sum(is.na(vuelos$dep_delay))
+
+vuelos_con_dato <- vuelos |>
+  filter(!is.na(dep_delay))
+
+tabla_retrasos <- vuelos_con_dato |>
+  group_by(carrier) |>
+  summarise(
+    vuelos_con_dato = n(),
+    retraso_promedio_min = mean(dep_delay),
+    .groups = "drop"
+  ) |>
+  arrange(desc(retraso_promedio_min))
+
+head(tabla_retrasos, 5)
+```
+
+## Clase 6. Acomodemos los registros de tuberculosis
+
+```{r}
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+
+costa_rica <- tidyr::who2 |>
+  filter(country == "Costa Rica") |>
+  select(year, sp_m_014, sp_f_014)
+
+registros <- costa_rica |>
+  pivot_longer(
+    cols = -year,
+    names_to = "grupo",
+    values_to = "casos"
+  ) |>
+  mutate(grupo = recode(grupo, sp_m_014 = "Hombres", sp_f_014 = "Mujeres"))
+
+head(costa_rica)
+head(registros)
+c(ancho = nrow(costa_rica), largo = nrow(registros))
+
+registros |>
+  group_by(grupo) |>
+  summarise(
+    anios_con_dato = sum(!is.na(casos)),
+    anios_sin_dato = sum(is.na(casos)),
+    .groups = "drop"
+  )
+
+print(ggplot(registros, aes(x = year, y = casos, color = grupo, shape = grupo)) +
+  geom_point(na.rm = TRUE) +
+  labs(
+    title = "Registros de tuberculosis en Costa Rica, de 0 a 14 años",
+    subtitle = "Categoría con baciloscopía pulmonar positiva",
+    x = "Año",
+    y = "Casos registrados",
+    color = "Grupo",
+    shape = "Grupo"
+  ))
+```
+
+

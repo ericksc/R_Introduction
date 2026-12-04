@@ -1,0 +1,1136 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="es" xml:lang="es"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.8.27">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Clase 3. Primeros pasos con dplyr – Introducción a R</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/axe/axe-check.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-ed96de9b727972fe78a7b5d16c58bf87.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-9859d952baf36b9a7db628bbb9f3169e.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No se han encontrado resultados",
+    "search-matching-documents-text": "documentos encontrados",
+    "search-copy-link-title": "Copiar el enlace en la búsqueda",
+    "search-hide-matches-text": "Ocultar resultados adicionales",
+    "search-more-match-text": "resultado adicional en este documento",
+    "search-more-matches-text": "resultados adicionales en este documento",
+    "search-clear-button-title": "Borrar",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancelar",
+    "search-submit-button-title": "Enviar",
+    "search-label": "Buscar"
+  }
+}</script>
+
+
+</head>
+
+<body class="nav-fixed quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="./index.html">
+    <span class="navbar-title">Introducción a R</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Buscar"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Navegación de palanca" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="./index.html"> 
+<span class="menu-text">Inicio</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./clase-1.html"> 
+<span class="menu-text">Clase 1 · Tipos de datos</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./clase-2.html"> 
+<span class="menu-text">Clase 2 · Estructuras de datos</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link active" href="./leccion-0.html" aria-current="page"> 
+<span class="menu-text">Clase 3 · Primeros pasos con dplyr</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./leccion-1.html"> 
+<span class="menu-text">Clase 4 · Pingüinos</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./leccion-2.html"> 
+<span class="menu-text">Clase 5 · Vuelos</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./leccion-3.html"> 
+<span class="menu-text">Clase 6 · Enfermedades</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./laboratorio-tidyverse.html"> 
+<span class="menu-text">Laboratorio tidyverse</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">En esta página</h2>
+   
+  <ul>
+  <li><a href="#agenda-de-150-minutos" id="toc-agenda-de-150-minutos" class="nav-link active" data-scroll-target="#agenda-de-150-minutos">Agenda de 150 minutos</a></li>
+  <li><a href="#qué-es-dplyr-y-para-qué-sirve" id="toc-qué-es-dplyr-y-para-qué-sirve" class="nav-link" data-scroll-target="#qué-es-dplyr-y-para-qué-sirve">¿Qué es dplyr y para qué sirve?</a>
+  <ul class="collapse">
+  <li><a href="#tres-verbos-para-comenzar" id="toc-tres-verbos-para-comenzar" class="nav-link" data-scroll-target="#tres-verbos-para-comenzar">Tres verbos para comenzar</a></li>
+  <li><a href="#una-misma-tabla-tres-resultados" id="toc-una-misma-tabla-tres-resultados" class="nav-link" data-scroll-target="#una-misma-tabla-tres-resultados">Una misma tabla, tres resultados</a></li>
+  <li><a href="#de-tres-personajes-a-un-resumen-por-especie" id="toc-de-tres-personajes-a-un-resumen-por-especie" class="nav-link" data-scroll-target="#de-tres-personajes-a-un-resumen-por-especie">De tres personajes a un resumen por especie</a></li>
+  </ul></li>
+  <li><a href="#veamos-qué-trae-la-tabla-de-star-wars" id="toc-veamos-qué-trae-la-tabla-de-star-wars" class="nav-link" data-scroll-target="#veamos-qué-trae-la-tabla-de-star-wars">1. Veamos qué trae la tabla de Star Wars</a></li>
+  <li><a href="#escojamos-las-filas-y-columnas-que-ocupamos" id="toc-escojamos-las-filas-y-columnas-que-ocupamos" class="nav-link" data-scroll-target="#escojamos-las-filas-y-columnas-que-ocupamos">2. Escojamos las filas y columnas que ocupamos</a></li>
+  <li><a href="#pasemos-de-un-paso-al-siguiente-con-el-pipe" id="toc-pasemos-de-un-paso-al-siguiente-con-el-pipe" class="nav-link" data-scroll-target="#pasemos-de-un-paso-al-siguiente-con-el-pipe">3. Pasemos de un paso al siguiente con el pipe</a></li>
+  <li><a href="#leer-y-escribir-archivos" id="toc-leer-y-escribir-archivos" class="nav-link" data-scroll-target="#leer-y-escribir-archivos">Leamos y guardemos un CSV</a></li>
+  <li><a href="#calculemos-la-estatura-promedio-por-especie" id="toc-calculemos-la-estatura-promedio-por-especie" class="nav-link" data-scroll-target="#calculemos-la-estatura-promedio-por-especie">4. Calculemos la estatura promedio por especie</a></li>
+  <li><a href="#clase-3-trabajo-en-clase-feria-de-videojuegos" id="toc-clase-3-trabajo-en-clase-feria-de-videojuegos" class="nav-link" data-scroll-target="#clase-3-trabajo-en-clase-feria-de-videojuegos">Clase 3 · Trabajo en clase · Feria de videojuegos</a>
+  <ul class="collapse">
+  <li><a href="#qué-es-tibbletribble" id="toc-qué-es-tibbletribble" class="nav-link" data-scroll-target="#qué-es-tibbletribble">¿Qué es <code>tibble::tribble()</code>?</a></li>
+  <li><a href="#ahora-sí-trabajen-con-la-tabla-de-la-feria" id="toc-ahora-sí-trabajen-con-la-tabla-de-la-feria" class="nav-link" data-scroll-target="#ahora-sí-trabajen-con-la-tabla-de-la-feria">Ahora sí, trabajen con la tabla de la feria</a></li>
+  </ul></li>
+  <li><a href="#clase-3-práctica-de-10-minutos.-qué-cambia-si-exigimos-partidas-de-20-minutos" id="toc-clase-3-práctica-de-10-minutos.-qué-cambia-si-exigimos-partidas-de-20-minutos" class="nav-link" data-scroll-target="#clase-3-práctica-de-10-minutos.-qué-cambia-si-exigimos-partidas-de-20-minutos">Clase 3 · Práctica de 10 minutos. ¿Qué cambia si exigimos partidas de 20 minutos?</a></li>
+  <li><a href="#tarea-consumo-de-combustible-de-vehículos" id="toc-tarea-consumo-de-combustible-de-vehículos" class="nav-link" data-scroll-target="#tarea-consumo-de-combustible-de-vehículos">Clase 3 · Prueba corta II</a>
+  <ul class="collapse">
+  <li><a href="#problema-1.-qué-clase-rinde-más-en-carretera" id="toc-problema-1.-qué-clase-rinde-más-en-carretera" class="nav-link" data-scroll-target="#problema-1.-qué-clase-rinde-más-en-carretera">Problema 1. ¿Qué clase rinde más en carretera?</a></li>
+  <li><a href="#problema-2.-cuánto-cambia-el-rendimiento-entre-ciudad-y-carretera" id="toc-problema-2.-cuánto-cambia-el-rendimiento-entre-ciudad-y-carretera" class="nav-link" data-scroll-target="#problema-2.-cuánto-cambia-el-rendimiento-entre-ciudad-y-carretera">Problema 2. ¿Cuánto cambia el rendimiento entre ciudad y carretera?</a></li>
+  <li><a href="#problema-3.-cómo-se-comparan-los-suv-de-1999-y-2008" id="toc-problema-3.-cómo-se-comparan-los-suv-de-1999-y-2008" class="nav-link" data-scroll-target="#problema-3.-cómo-se-comparan-los-suv-de-1999-y-2008">Problema 3. ¿Cómo se comparan los SUV de 1999 y 2008?</a></li>
+  </ul></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Clase 3. Primeros pasos con dplyr</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>Hoy vamos a trabajar con tablas en R. Primero usamos personajes de Star Wars para escoger filas y columnas, ordenar datos y pasar de un paso al siguiente con <code>|&gt;</code>. Después practicamos con datos inventados de una feria de videojuegos. Para la tarea usamos datos de consumo de combustible.</p>
+<p><a href="./diapositivas-0.html">Ver las diapositivas</a> · <a href="practica-0.R">Descargar la práctica de la clase 3</a></p>
+<section id="agenda-de-150-minutos" class="level2">
+<h2 class="anchored" data-anchor-id="agenda-de-150-minutos">Agenda de 150 minutos</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Minutos</th>
+<th>Actividad</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0–10</td>
+<td>Para empezar · qué es dplyr y cómo distinguir tres verbos</td>
+</tr>
+<tr class="even">
+<td>10–25</td>
+<td>Con el grupo, inspeccionar la tabla de Star Wars</td>
+</tr>
+<tr class="odd">
+<td>25–40</td>
+<td>Con el grupo, seleccionar columnas, filtrar filas y encadenar pasos con |&gt;</td>
+</tr>
+<tr class="even">
+<td>40–70</td>
+<td>Recreo de 30 minutos</td>
+</tr>
+<tr class="odd">
+<td>70–80</td>
+<td>Leer un CSV y guardar una copia con una columna nueva</td>
+</tr>
+<tr class="even">
+<td>80–100</td>
+<td>Con el grupo, crear columnas, agrupar, resumir y filtrar grupos</td>
+</tr>
+<tr class="odd">
+<td>100–135</td>
+<td>Trabajo en parejas · feria de videojuegos</td>
+</tr>
+<tr class="even">
+<td>135–145</td>
+<td>Revisamos los resultados · comparar los resultados</td>
+</tr>
+<tr class="odd">
+<td>145–150</td>
+<td>Cierre · dónde poner cada filtro</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="qué-es-dplyr-y-para-qué-sirve" class="level2">
+<h2 class="anchored" data-anchor-id="qué-es-dplyr-y-para-qué-sirve">¿Qué es dplyr y para qué sirve?</h2>
+<p><code>dplyr</code> es un paquete de R que sirve para arreglar, ordenar y resumir tablas. A sus funciones les decimos <em>verbos</em> porque cada una hace algo distinto. En la tabla de Star Wars, cada <strong>fila</strong> es un personaje y cada <strong>columna</strong> tiene un dato sobre él, como su estatura. Para empezar, cargue el paquete con <code>library(dplyr)</code>.</p>
+<section id="tres-verbos-para-comenzar" class="level3">
+<h3 class="anchored" data-anchor-id="tres-verbos-para-comenzar">Tres verbos para comenzar</h3>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Función</th>
+<th>Pregunta que responde</th>
+<th>Ejemplo</th>
+<th>Qué cambia</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>filter()</code></td>
+<td>¿Qué <strong>filas</strong> cumplen una condición?</td>
+<td><code>filter(ejemplo, altura_cm &gt;= 150)</code></td>
+<td>Conserva solo las filas de 150 cm o más.</td>
+</tr>
+<tr class="even">
+<td><code>select()</code></td>
+<td>¿Qué <strong>columnas</strong> quiero mostrar?</td>
+<td><code>select(ejemplo, nombre, altura_cm)</code></td>
+<td>Conserva las filas y muestra las dos columnas elegidas.</td>
+</tr>
+<tr class="odd">
+<td><code>arrange()</code></td>
+<td>¿En qué <strong>orden</strong> quiero ver las filas?</td>
+<td><code>arrange(ejemplo, altura_cm)</code></td>
+<td>Conserva filas y columnas, y ordena por estatura de menor a mayor. Use <code>desc(altura_cm)</code> para invertir el orden.</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="una-misma-tabla-tres-resultados" class="level3">
+<h3 class="anchored" data-anchor-id="una-misma-tabla-tres-resultados">Una misma tabla, tres resultados</h3>
+<p>Corra las líneas una por una. Todas parten de la misma tabla, así que puede ver por separado qué hace cada función.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>ejemplo <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">nombre =</span> <span class="fu">c</span>(<span class="st">"Luke Skywalker"</span>, <span class="st">"R2-D2"</span>, <span class="st">"C-3PO"</span>),</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">especie =</span> <span class="fu">c</span>(<span class="st">"Humano"</span>, <span class="st">"Droide"</span>, <span class="st">"Droide"</span>),</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">altura_cm =</span> <span class="fu">c</span>(<span class="dv">172</span>, <span class="dv">96</span>, <span class="dv">167</span>)</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="fu">filter</span>(ejemplo, altura_cm <span class="sc">&gt;=</span> <span class="dv">150</span>)  <span class="co"># Quedan Luke y C-3PO.</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="fu">select</span>(ejemplo, nombre, altura_cm) <span class="co"># Quedan las tres filas y dos columnas.</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="fu">arrange</span>(ejemplo, altura_cm)       <span class="co"># Orden: R2-D2, C-3PO, Luke.</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>Pruebe antes de avanzar.</strong> ¿Qué función usaría para ver solo droides? ¿Y para quitar la columna <code>especie</code>? ¿Cómo mostraría primero al personaje más alto?</p>
+</section>
+<section id="de-tres-personajes-a-un-resumen-por-especie" class="level3">
+<h3 class="anchored" data-anchor-id="de-tres-personajes-a-un-resumen-por-especie">De tres personajes a un resumen por especie</h3>
+<p>Ahora sí vamos a encadenar los pasos. Cada bloque empieza con la tabla que dejó el anterior.</p>
+<section id="mutate" class="level4">
+<h4 class="anchored" data-anchor-id="mutate"><code>mutate()</code></h4>
+<p>Con <code>mutate()</code> puede crear una columna o cambiar una que ya existe. En este caso agregamos <code>altura_m</code>. Ahí siguen los tres personajes y su estatura en centímetros.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>ejemplo_m <span class="ot">&lt;-</span> ejemplo <span class="sc">|&gt;</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">altura_m =</span> altura_cm <span class="sc">/</span> <span class="dv">100</span>)  <span class="co"># 100 cm equivalen a 1 m.</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>ejemplo_m</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>nombre</th>
+<th>especie</th>
+<th style="text-align: right;">altura_cm</th>
+<th style="text-align: right;">altura_m</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Luke Skywalker</td>
+<td>Humano</td>
+<td style="text-align: right;">172</td>
+<td style="text-align: right;">1,72</td>
+</tr>
+<tr class="even">
+<td>R2-D2</td>
+<td>Droide</td>
+<td style="text-align: right;">96</td>
+<td style="text-align: right;">0,96</td>
+</tr>
+<tr class="odd">
+<td>C-3PO</td>
+<td>Droide</td>
+<td style="text-align: right;">167</td>
+<td style="text-align: right;">1,67</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="group_by" class="level4">
+<h4 class="anchored" data-anchor-id="group_by"><code>group_by()</code></h4>
+<p><code>group_by(especie)</code> le dice a R cuáles personajes van juntos para el próximo cálculo. Al mostrar la tabla, R indica que hay dos grupos. Todavía aparecen los tres personajes.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>por_especie <span class="ot">&lt;-</span> ejemplo_m <span class="sc">|&gt;</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(especie)  <span class="co"># Los cálculos posteriores se harán por especie.</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>por_especie</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Grupo</th>
+<th>Filas que reúne</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Droide</td>
+<td>R2-D2 y C-3PO</td>
+</tr>
+<tr class="even">
+<td>Humano</td>
+<td>Luke Skywalker</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="summarise" class="level4">
+<h4 class="anchored" data-anchor-id="summarise"><code>summarise()</code></h4>
+<p><code>summarise()</code> hace el cálculo para cada grupo. Antes había una fila por personaje. Ahora hay una por especie. Con <code>.groups = "drop"</code>, la tabla resultante queda sin agrupar.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>resumen_especies <span class="ot">&lt;-</span> por_especie <span class="sc">|&gt;</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">personajes =</span> <span class="fu">n</span>(),                      <span class="co"># Filas del grupo</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">altura_promedio_m =</span> <span class="fu">mean</span>(altura_m),     <span class="co"># Media del grupo</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">.groups =</span> <span class="st">"drop"</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>resumen_especies</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>especie</th>
+<th style="text-align: right;">personajes</th>
+<th style="text-align: right;">altura_promedio_m</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Droide</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">1,315</td>
+</tr>
+<tr class="even">
+<td>Humano</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1,72</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Revise el cálculo.</strong> La altura promedio de los droides es (0,96 + 1,67) ÷ 2 = 1,315 m. Al imprimir la tabla, R puede mostrar <code>1.32</code> por el redondeo de pantalla. ¿Qué representa una fila después de <code>group_by()</code>? ¿Y después de <code>summarise()</code>?</p>
+<p><strong>En parejas.</strong> Con <code>ejemplo</code>, muestren solo los droides y ordenen sus estaturas de mayor a menor. ¿Qué función decide cuáles filas quedan y cuál decide el orden?</p>
+</section>
+</section>
+</section>
+<section id="veamos-qué-trae-la-tabla-de-star-wars" class="level2">
+<h2 class="anchored" data-anchor-id="veamos-qué-trae-la-tabla-de-star-wars">1. Veamos qué trae la tabla de Star Wars</h2>
+<p>Abra RStudio y ejecute cada bloque en orden. Si falta un paquete, instálelo con <code>install.packages(c("dplyr", "ggplot2"))</code>. El pipe nativo <code>|&gt;</code> requiere R 4.1 o posterior.</p>
+<p>En <code>dplyr::starwars</code>, cada fila es un personaje ficticio. Usaremos <code>name</code> para el nombre, <code>species</code> para la especie y <code>height</code> para la estatura en centímetros.</p>
+<p><strong>Predicción.</strong> ¿Qué representa una fila en una tabla de personajes? ¿Qué columnas deberían ser numéricas? Revise <code>height</code> en centímetros y <code>mass</code> en kilogramos.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>personajes <span class="ot">&lt;-</span> dplyr<span class="sc">::</span>starwars</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(personajes)</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="fu">dim</span>(personajes)</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(personajes)</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a><span class="fu">glimpse</span>(personajes)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>Cómo interpretar la inspección</strong></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Instrucción</th>
+<th>Qué muestra</th>
+<th>Para qué usarla</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>head(personajes)</code></td>
+<td>Las primeras seis filas</td>
+<td>Leer observaciones concretas</td>
+</tr>
+<tr class="even">
+<td><code>dim(personajes)</code></td>
+<td>Cantidad de filas y de columnas</td>
+<td>Conocer el tamaño de la tabla</td>
+</tr>
+<tr class="odd">
+<td><code>names(personajes)</code></td>
+<td>Nombres de las columnas</td>
+<td>Copiar los nombres exactos para el código</td>
+</tr>
+<tr class="even">
+<td><code>glimpse(personajes)</code></td>
+<td>Tipos de datos y ejemplos</td>
+<td>Reconocer números, texto y valores faltantes</td>
+</tr>
+</tbody>
+</table>
+<p>Por ejemplo, Luke Skywalker mide 172 cm. <code>height</code> es una medida numérica, <code>species</code> es una categoría y <code>NA</code> indica que falta un valor. En R, los nombres de columnas distinguen mayúsculas de minúsculas.</p>
+<p><strong>En parejas.</strong> Corran <code>dim(personajes)</code> y <code>head(personajes[c("name", "height", "species")])</code>. Anoten cuántas filas tiene la tabla completa y qué representa una de ellas.</p>
+</section>
+<section id="escojamos-las-filas-y-columnas-que-ocupamos" class="level2">
+<h2 class="anchored" data-anchor-id="escojamos-las-filas-y-columnas-que-ocupamos">2. Escojamos las filas y columnas que ocupamos</h2>
+<p>La pregunta es: ¿qué personajes humanos o droides tienen una estatura registrada de al menos 170 cm? <code>filter()</code> trabaja sobre filas y <code>select()</code> elige columnas. Las condiciones separadas por comas en <code>filter()</code> se deben cumplir juntas. <code>%in%</code> permite elegir varias alternativas dentro de una condición.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>personajes <span class="sc">|&gt;</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(height), height <span class="sc">&gt;=</span> <span class="dv">170</span>,</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>         species <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"Human"</span>, <span class="st">"Droid"</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(name, species, height) <span class="sc">|&gt;</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(<span class="fu">desc</span>(height), name)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>Preguntas.</strong> ¿Se incluye alguien que mide exactamente 170 cm? ¿Qué pasa si eliminamos <code>height</code> con <code>select()</code> antes de filtrar por esa variable?</p>
+<p><strong>Siga un registro por los tres pasos</strong></p>
+<ol type="1">
+<li><code>filter()</code> decide si cada fila se conserva. Luke es humano y mide 172 cm, por lo que pasa. R2-D2 es un droide y mide 96 cm, por lo que queda fuera por la condición de altura.</li>
+<li><code>select()</code> conserva nombre, especie y altura para las filas que siguen en la tabla.</li>
+<li><code>arrange(desc(height), name)</code> ordena desde la mayor altura. Si dos alturas coinciden, ordena esos nombres alfabéticamente.</li>
+</ol>
+<p>Los operadores <code>&gt;=</code>, <code>==</code> y <code>%in%</code> prueban, respectivamente, si un valor alcanza un umbral, coincide con un valor exacto o pertenece a un conjunto. Una fila con <code>NA</code> en altura no permite evaluar si supera el umbral; <code>!is.na(height)</code> deja ese criterio explícito.</p>
+<p><strong>En parejas.</strong> Cambien 170 por 180 en el filtro y comparen cuántos personajes quedan. ¿Cambió alguna columna?</p>
+</section>
+<section id="pasemos-de-un-paso-al-siguiente-con-el-pipe" class="level2">
+<h2 class="anchored" data-anchor-id="pasemos-de-un-paso-al-siguiente-con-el-pipe">3. Pasemos de un paso al siguiente con el pipe</h2>
+<p>Cuando vea <code>|&gt;</code>, léalo como «pásele este resultado al siguiente paso». Haga primero el ejercicio guardando cada tabla por separado y después con el pipe. <code>identical()</code> devuelve <code>TRUE</code> si ambas formas dan la misma tabla.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>altos <span class="ot">&lt;-</span> <span class="fu">filter</span>(personajes, <span class="sc">!</span><span class="fu">is.na</span>(height), height <span class="sc">&gt;=</span> <span class="dv">170</span>)</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>columnas <span class="ot">&lt;-</span> <span class="fu">select</span>(altos, name, species, height)</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>ordenados <span class="ot">&lt;-</span> <span class="fu">arrange</span>(columnas, <span class="fu">desc</span>(height), name)</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>con_pipe <span class="ot">&lt;-</span> personajes <span class="sc">|&gt;</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(height), height <span class="sc">&gt;=</span> <span class="dv">170</span>) <span class="sc">|&gt;</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(name, species, height) <span class="sc">|&gt;</span></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(<span class="fu">desc</span>(height), name)</span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a><span class="fu">identical</span>(ordenados, con_pipe)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>Lea el pipe desde arriba.</strong> En <code>personajes |&gt; select(name, height)</code>, el pipe entrega <code>personajes</code> como primer argumento a <code>select()</code>. Equivale a <code>select(personajes, name, height)</code>. En la siguiente línea, el nuevo verbo recibe el resultado del verbo anterior.</p>
+<p><strong>Guardar y revisar.</strong> <code>con_pipe &lt;- ...</code> guarda el resultado con otro nombre. Si ejecuta solo <code>personajes |&gt; filter(height &gt;= 170)</code>, R muestra la tabla filtrada y conserva <code>personajes</code> en memoria. Si aparece un error en una cadena larga, ejecútela hasta el primer verbo, revise el resultado y agregue un paso a la vez.</p>
+<p><strong>En parejas.</strong> Ordenen el resultado del pipe con <code>arrange(height)</code> y vuelvan a correrlo. Expliquen qué cambió en la primera fila.</p>
+</section>
+<section id="leer-y-escribir-archivos" class="level2">
+<h2 class="anchored" data-anchor-id="leer-y-escribir-archivos">Leamos y guardemos un CSV</h2>
+<p><strong>Del minuto 70 al 80, después del recreo.</strong> Vamos a abrir una tabla de ventas, calcular cuánto se recibió en cada venta y guardar la tabla con la nueva columna.</p>
+<p><a href="datos/ventas-clase-3.csv" download="ventas-clase-3.csv">Descargar el CSV de ventas</a></p>
+<ol type="1">
+<li><strong>2 min.</strong> Guarde el CSV en la carpeta de trabajo de R. Corra <code>getwd()</code> para ver cuál es y <code>file.exists("ventas-clase-3.csv")</code> para comprobar que R encuentra el archivo. Si dice <code>FALSE</code>, mueva el archivo a esa carpeta o use la ruta completa.</li>
+<li><strong>3 min.</strong> Abra el CSV con <code>read.csv()</code>. Revise los nombres de las columnas y confirme que hay cuatro ventas.</li>
+</ol>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>ventas <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"ventas-clase-3.csv"</span>, <span class="at">encoding =</span> <span class="st">"UTF-8"</span>)</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(ventas)</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="fu">str</span>(ventas)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<ol start="3" type="1">
+<li><strong>3 min.</strong> Calcule el ingreso como unidades por precio y guarde la tabla con otro nombre. <code>row.names = FALSE</code> evita que R escriba los números de fila como una columna más.</li>
+</ol>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>ventas<span class="sc">$</span>ingreso_crc <span class="ot">&lt;-</span> ventas<span class="sc">$</span>unidades <span class="sc">*</span> ventas<span class="sc">$</span>precio_crc</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="fu">write.csv</span>(</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>  ventas, <span class="st">"ventas-con-ingresos.csv"</span>,</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">row.names =</span> <span class="cn">FALSE</span>, <span class="at">fileEncoding =</span> <span class="st">"UTF-8"</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<ol start="4" type="1">
+<li><strong>2 min.</strong> Abra el archivo nuevo y compruebe que conserva las cuatro ventas y que tiene la columna de ingresos. ¿Cuánto se recibió en la primera venta?</li>
+</ol>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>ventas_guardadas <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"ventas-con-ingresos.csv"</span>, <span class="at">encoding =</span> <span class="st">"UTF-8"</span>)</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>ventas_guardadas</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<p>La primera venta da <strong>₡3 000</strong>. El CSV original tiene tres columnas y el nuevo tiene cuatro. Si Excel guardó el archivo con punto y coma como separador y coma decimal, pruebe <code>read.csv2()</code> para leerlo y <code>write.csv2()</code> si quiere guardar con ese mismo formato.</p>
+</section>
+<section id="calculemos-la-estatura-promedio-por-especie" class="level2">
+<h2 class="anchored" data-anchor-id="calculemos-la-estatura-promedio-por-especie">4. Calculemos la estatura promedio por especie</h2>
+<p>Calcule la estatura promedio por especie usando solamente las estaturas registradas. Conserve especies con al menos tres observaciones. <code>mutate()</code> agrega la medida en metros, <code>group_by()</code> define los grupos y <code>summarise()</code> produce una fila por grupo. En este pipeline, <code>.groups = "drop"</code> devuelve el resultado sin agrupación.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>resumen <span class="ot">&lt;-</span> personajes <span class="sc">|&gt;</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(species), <span class="sc">!</span><span class="fu">is.na</span>(height)) <span class="sc">|&gt;</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">altura_m =</span> height <span class="sc">/</span> <span class="dv">100</span>) <span class="sc">|&gt;</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(species) <span class="sc">|&gt;</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">personajes =</span> <span class="fu">n</span>(),</span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">altura_promedio_m =</span> <span class="fu">mean</span>(altura_m),</span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">.groups =</span> <span class="st">"drop"</span></span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(personajes <span class="sc">&gt;=</span> <span class="dv">3</span>) <span class="sc">|&gt;</span></span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(<span class="fu">desc</span>(altura_promedio_m))</span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a>resumen</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>Preguntas.</strong> ¿Qué representa una fila justo antes de <code>summarise()</code>? ¿Y después? ¿Por qué el requisito de tres observaciones va después del resumen? ¿Qué pasaría si se excluyen los <code>NA</code> después de calcular el conteo?</p>
+<p><strong>Qué representa una fila en cada etapa</strong></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Paso</th>
+<th>Resultado</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>filter(!is.na(species), !is.na(height))</code></td>
+<td>Una fila por personaje con especie y estatura disponibles</td>
+</tr>
+<tr class="even">
+<td><code>mutate(altura_m = height / 100)</code></td>
+<td>Los mismos personajes, con una columna adicional en metros</td>
+</tr>
+<tr class="odd">
+<td><code>group_by(species)</code></td>
+<td>Los mismos personajes, ahora organizados para aplicar cálculos por especie</td>
+</tr>
+<tr class="even">
+<td><code>summarise(...)</code></td>
+<td>Una fila por especie, con el conteo y la media</td>
+</tr>
+<tr class="odd">
+<td><code>filter(personajes &gt;= 3)</code></td>
+<td>Una fila por especie elegible según su conteo</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Compruebe el razonamiento con un grupo ficticio.</strong> Si tres personajes miden 160, 180 y 200 cm, sus alturas en metros son 1,60, 1,80 y 2,00. El resumen registra tres observaciones y una media de 1,80 m. Si el cuarto personaje del grupo no tiene estatura registrada, el conteo del análisis sigue siendo tres.</p>
+<p><strong>En parejas.</strong> Cambien el mínimo de tres estaturas registradas por dos. Comparen las especies que aparecen antes y después. ¿Dónde colocaron ese filtro?</p>
+</section>
+<section id="clase-3-trabajo-en-clase-feria-de-videojuegos" class="level2">
+<h2 class="anchored" data-anchor-id="clase-3-trabajo-en-clase-feria-de-videojuegos">Clase 3 · Trabajo en clase · Feria de videojuegos</h2>
+<section id="qué-es-tibbletribble" class="level3">
+<h3 class="anchored" data-anchor-id="qué-es-tibbletribble">¿Qué es <code>tibble::tribble()</code>?</h3>
+<p><code>tribble()</code> sirve para escribir una tabla pequeña <strong>fila por fila</strong> en R. En <code>tibble::tribble()</code>, lo que aparece antes de <code>::</code> es el nombre del paquete y lo que aparece después es la función. Si el paquete está instalado, podés usar la función así sin correr <code>library(tibble)</code>.</p>
+<ol type="1">
+<li>Empezá con los nombres de las columnas. Dentro de <code>tribble()</code>, el símbolo <code>~</code> indica que lo que sigue es un encabezado, como <code>~juego</code>.</li>
+<li>Escribí los datos de cada fila en el mismo orden que los encabezados, separados por comas. En este ejemplo, cada partida tiene tres datos.</li>
+<li>Poné el texto entre comillas. Los números y <code>NA</code> van sin comillas. <code>NA</code> quiere decir que falta el dato.</li>
+</ol>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>juegos_ejemplo <span class="ot">&lt;-</span> tibble<span class="sc">::</span><span class="fu">tribble</span>(</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>  <span class="sc">~</span>juego,   <span class="sc">~</span>minutos, <span class="sc">~</span>puntos,</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Órbita"</span>,       <span class="dv">12</span>,     <span class="dv">150</span>,</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Isla"</span>,         <span class="dv">25</span>,     <span class="dv">330</span></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>juegos_ejemplo</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<p>La primera fila queda con <strong>Órbita</strong> en <code>juego</code>, <strong>12</strong> en <code>minutos</code> y <strong>150</strong> en <code>puntos</code>. En la tabla de la práctica funciona igual. Ahí también incluimos el género y el día, así que cada partida tiene cinco datos.</p>
+</section>
+<section id="ahora-sí-trabajen-con-la-tabla-de-la-feria" class="level3">
+<h3 class="anchored" data-anchor-id="ahora-sí-trabajen-con-la-tabla-de-la-feria">Ahora sí, trabajen con la tabla de la feria</h3>
+<p><strong>En parejas, del minuto 100 al 125.</strong> Cada fila es una partida. Primero hagan el conteo a mano. Después revisen si R les da lo mismo.</p>
+<ol type="1">
+<li><strong>4 minutos.</strong> Cuenten las partidas del sábado que tienen puntaje. ¿Qué significa el <code>NA</code> de Labyrinth?</li>
+<li><strong>8 minutos.</strong> Seleccionen partidas del sábado de al menos 15 minutos con puntos registrados. Conserven juego, género, minutos y puntos. Ordenen de más a menos puntos y usen <code>juego</code> para desempatar.</li>
+<li><strong>10 minutos.</strong> A partir de esas partidas, creen <code>puntos_por_minuto = puntos / minutos</code>. Resuman por género con número de partidas y promedio de puntos por minuto. Conserven géneros con dos o más partidas elegibles y ordenen por el promedio.</li>
+<li><strong>3 minutos.</strong> Expliquen por qué Acción puede aparecer en la tabla filtrada de partidas y desaparecer del resumen final. Comparen el resultado con otra pareja.</li>
+</ol>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>juegos <span class="ot">&lt;-</span> tibble<span class="sc">::</span><span class="fu">tribble</span>(</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>  <span class="sc">~</span>juego,       <span class="sc">~</span>genero,   <span class="sc">~</span>dia,      <span class="sc">~</span>minutos, <span class="sc">~</span>puntos,</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Órbita"</span>,     <span class="st">"Carrera"</span>, <span class="st">"Viernes"</span>,       <span class="dv">12</span>,     <span class="dv">150</span>,</span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Órbita"</span>,     <span class="st">"Carrera"</span>, <span class="st">"Sábado"</span>,        <span class="dv">22</span>,     <span class="dv">220</span>,</span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Pista 7"</span>,    <span class="st">"Carrera"</span>, <span class="st">"Sábado"</span>,        <span class="dv">17</span>,     <span class="dv">180</span>,</span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Pista 7"</span>,    <span class="st">"Carrera"</span>, <span class="st">"Sábado"</span>,        <span class="dv">11</span>,     <span class="dv">100</span>,</span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Isla"</span>,       <span class="st">"Puzle"</span>,   <span class="st">"Viernes"</span>,       <span class="dv">15</span>,     <span class="dv">130</span>,</span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Isla"</span>,       <span class="st">"Puzle"</span>,   <span class="st">"Sábado"</span>,        <span class="dv">25</span>,     <span class="dv">330</span>,</span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Labyrinth"</span>,  <span class="st">"Puzle"</span>,   <span class="st">"Sábado"</span>,        <span class="dv">18</span>,     <span class="dv">270</span>,</span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Labyrinth"</span>,  <span class="st">"Puzle"</span>,   <span class="st">"Sábado"</span>,        <span class="dv">16</span>,      <span class="cn">NA</span>,</span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Titán"</span>,      <span class="st">"Acción"</span>,  <span class="st">"Sábado"</span>,        <span class="dv">21</span>,     <span class="dv">400</span>,</span>
+<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Titán"</span>,      <span class="st">"Acción"</span>,  <span class="st">"Domingo"</span>,       <span class="dv">20</span>,     <span class="dv">350</span></span>
+<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Antes de terminar, escriba dónde pondría el filtro de 15 minutos y dónde dejaría solo los géneros con al menos dos partidas. Explique en una oración por qué van en pasos distintos.</p>
+<p><strong>Una ayuda para la práctica.</strong> Revise la tabla después de cada filtro. Para el paso de agrupación, calcule primero la tasa de cada partida. Por ejemplo, 330 puntos en 25 minutos equivalen a 13,2 puntos por minuto. Después promedie las tasas de las partidas elegibles de cada género. Dividir los puntos totales entre los minutos totales responde otra pregunta, porque da más peso a las partidas largas.</p>
+</section>
+</section>
+<section id="clase-3-práctica-de-10-minutos.-qué-cambia-si-exigimos-partidas-de-20-minutos" class="level2">
+<h2 class="anchored" data-anchor-id="clase-3-práctica-de-10-minutos.-qué-cambia-si-exigimos-partidas-de-20-minutos">Clase 3 · Práctica de 10 minutos. ¿Qué cambia si exigimos partidas de 20 minutos?</h2>
+<p><strong>En parejas, del minuto 125 al 135.</strong> Usen la tabla <code>juegos</code> de la feria.</p>
+<p><a href="practica-breve-3.R" download="practica-breve-3.R">Descargar en R la práctica de la clase 3</a>.</p>
+<ol type="1">
+<li><strong>2 min.</strong> Revisen <code>juegos</code>. Identifiquen las columnas de día, duración y puntos.</li>
+<li><strong>3 min.</strong> Filtren partidas del sábado de al menos 20 minutos con puntos registrados.</li>
+<li><strong>3 min.</strong> Cuenten las partidas elegibles por género y muestren esa tabla.</li>
+<li><strong>2 min.</strong> Conserven los géneros con al menos dos partidas. Expliquen por qué queda o no queda alguna fila.</li>
+</ol>
+<p>Entreguen la tabla por género y una oración que explique el resultado final.</p>
+</section>
+<section id="tarea-consumo-de-combustible-de-vehículos" class="level2">
+<h2 class="anchored" data-anchor-id="tarea-consumo-de-combustible-de-vehículos">Clase 3 · Prueba corta II</h2>
+<p><strong>Consumo de combustible de vehículos</strong></p>
+<p><a href="tarea-3.R" download="tarea-3.R">Descargar plantilla en R. Prueba corta II</a></p>
+<p><strong>Tiempo estimado: 45–60 minutos.</strong> Use <code>ggplot2::mpg</code>. Cada fila es un registro de un vehículo en el conjunto de datos. <code>hwy</code> es el rendimiento en carretera en millas por galón, <code>class</code> es la clase del vehículo y <code>year</code> es el año.</p>
+<section id="problema-1.-qué-clase-rinde-más-en-carretera" class="level3">
+<h3 class="anchored" data-anchor-id="problema-1.-qué-clase-rinde-más-en-carretera">Problema 1. ¿Qué clase rinde más en carretera?</h3>
+<ol type="1">
+<li>Filtre registros de <strong>2008</strong> de las clases <code>compact</code>, <code>midsize</code> y <code>suv</code>.</li>
+<li>Seleccione fabricante, modelo, clase y rendimiento en carretera. Ordene por rendimiento de mayor a menor y muestre las cinco primeras filas. Desempate por fabricante y modelo.</li>
+<li>A partir de todos los registros filtrados en el paso 1, calcule por clase el número de registros, la media y la mediana de <code>hwy</code>. Conserve las clases con al menos 10 registros y ordene por media descendente.</li>
+<li>Muestre las dos tablas y escriba un párrafo que identifique la clase de mayor media y explique por qué el resumen usa el conjunto filtrado completo en lugar de las cinco primeras filas.</li>
+</ol>
+</section>
+<section id="problema-2.-cuánto-cambia-el-rendimiento-entre-ciudad-y-carretera" class="level3">
+<h3 class="anchored" data-anchor-id="problema-2.-cuánto-cambia-el-rendimiento-entre-ciudad-y-carretera">Problema 2. ¿Cuánto cambia el rendimiento entre ciudad y carretera?</h3>
+<p>Use los mismos registros de 2008 del problema 1. La columna <code>cty</code> guarda el rendimiento en ciudad y <code>hwy</code>, el rendimiento en carretera. Las dos se miden en millas por galón.</p>
+<ol type="1">
+<li>Con <code>mutate()</code>, calcule <code>diferencia_mpg = hwy - cty</code>.</li>
+<li>Muestre fabricante, modelo, rendimiento en ciudad, rendimiento en carretera y diferencia. Ordene de mayor a menor diferencia. Si hay empate, ordene por fabricante y modelo. Muestre las cinco primeras filas.</li>
+<li>Indique cuál es la mayor diferencia que encontró y explique qué significa para uno de los modelos que la tiene.</li>
+</ol>
+</section>
+<section id="problema-3.-cómo-se-comparan-los-suv-de-1999-y-2008" class="level3">
+<h3 class="anchored" data-anchor-id="problema-3.-cómo-se-comparan-los-suv-de-1999-y-2008">Problema 3. ¿Cómo se comparan los SUV de 1999 y 2008?</h3>
+<p>Vuelva a la tabla completa <code>autos</code>. Quédese con los SUV de 1999 y 2008. Haga un resumen por año con el número de registros, el promedio y la mediana del rendimiento en carretera. Ordene por año.</p>
+<p>Guarde el resumen como <code>suv-por-anio.csv</code> con <code>write.csv()</code> y <code>row.names = FALSE</code>. En una oración, diga en cuál año fue mayor el promedio y por cuánto, aproximadamente. Indique la unidad.</p>
+<p>Entregue un solo archivo <code>.R</code> con los tres problemas, las tablas y sus interpretaciones, junto con el CSV del problema 3.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 42%">
+<col style="width: 57%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Criterio</th>
+<th style="text-align: right;">Puntos</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Problema 1. Filtro y cinco filas (1), resumen por clase (2), interpretación (1)</td>
+<td style="text-align: right;">4</td>
+</tr>
+<tr class="even">
+<td>Problema 2. Cálculo de la diferencia (1), tabla ordenada (1), interpretación (1)</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr class="odd">
+<td>Problema 3. Resumen por año (1), archivo CSV (1), interpretación (1)</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr class="even">
+<td>Total</td>
+<td style="text-align: right;">10</td>
+</tr>
+</tbody>
+</table>
+
+
+</section>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copiado");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copiado");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

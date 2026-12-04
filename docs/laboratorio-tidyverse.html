@@ -1,0 +1,1058 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="es" xml:lang="es"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.8.27">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Laboratorio de análisis con tidyverse – Introducción a R</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/axe/axe-check.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-ed96de9b727972fe78a7b5d16c58bf87.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-9859d952baf36b9a7db628bbb9f3169e.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No se han encontrado resultados",
+    "search-matching-documents-text": "documentos encontrados",
+    "search-copy-link-title": "Copiar el enlace en la búsqueda",
+    "search-hide-matches-text": "Ocultar resultados adicionales",
+    "search-more-match-text": "resultado adicional en este documento",
+    "search-more-matches-text": "resultados adicionales en este documento",
+    "search-clear-button-title": "Borrar",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancelar",
+    "search-submit-button-title": "Enviar",
+    "search-label": "Buscar"
+  }
+}</script>
+
+
+</head>
+
+<body class="nav-fixed quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="./index.html">
+    <span class="navbar-title">Introducción a R</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Buscar"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Navegación de palanca" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="./index.html"> 
+<span class="menu-text">Inicio</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./clase-1.html"> 
+<span class="menu-text">Clase 1 · Tipos de datos</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./clase-2.html"> 
+<span class="menu-text">Clase 2 · Estructuras de datos</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./leccion-0.html"> 
+<span class="menu-text">Clase 3 · Primeros pasos con dplyr</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./leccion-1.html"> 
+<span class="menu-text">Clase 4 · Pingüinos</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./leccion-2.html"> 
+<span class="menu-text">Clase 5 · Vuelos</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./leccion-3.html"> 
+<span class="menu-text">Clase 6 · Enfermedades</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link active" href="./laboratorio-tidyverse.html" aria-current="page"> 
+<span class="menu-text">Laboratorio tidyverse</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">En esta página</h2>
+   
+  <ul>
+  <li><a href="#antes-de-empezar" id="toc-antes-de-empezar" class="nav-link active" data-scroll-target="#antes-de-empezar">Antes de empezar</a></li>
+  <li><a href="#dplyr-filtrar-y-resumir" id="toc-dplyr-filtrar-y-resumir" class="nav-link" data-scroll-target="#dplyr-filtrar-y-resumir">dplyr · Filtrar y resumir</a>
+  <ul class="collapse">
+  <li><a href="#cafetería-del-campus" id="toc-cafetería-del-campus" class="nav-link" data-scroll-target="#cafetería-del-campus">Clase 5 · Cafetería del campus</a></li>
+  <li><a href="#cartelera-de-cine" id="toc-cartelera-de-cine" class="nav-link" data-scroll-target="#cartelera-de-cine">Clase 5 · Cartelera de cine</a></li>
+  </ul></li>
+  <li><a href="#lubridate-fechas-y-horas" id="toc-lubridate-fechas-y-horas" class="nav-link" data-scroll-target="#lubridate-fechas-y-horas">lubridate · Fechas y horas</a>
+  <ul class="collapse">
+  <li><a href="#filas-en-un-festival" id="toc-filas-en-un-festival" class="nav-link" data-scroll-target="#filas-en-un-festival">Clase 5 · Filas en un festival</a></li>
+  <li><a href="#torneo-de-fútbol" id="toc-torneo-de-fútbol" class="nav-link" data-scroll-target="#torneo-de-fútbol">Clase 5 · Torneo de fútbol</a></li>
+  <li><a href="#reservas-de-tutorías" id="toc-reservas-de-tutorías" class="nav-link" data-scroll-target="#reservas-de-tutorías">Clase 5 · Reservas de tutorías</a></li>
+  <li><a href="#entregas-de-un-comercio" id="toc-entregas-de-un-comercio" class="nav-link" data-scroll-target="#entregas-de-un-comercio">Clase 5 · Entregas de un comercio</a></li>
+  <li><a href="#asistencia-al-gimnasio" id="toc-asistencia-al-gimnasio" class="nav-link" data-scroll-target="#asistencia-al-gimnasio">Clase 5 · Asistencia al gimnasio</a></li>
+  </ul></li>
+  <li><a href="#stringr-trabajar-con-texto" id="toc-stringr-trabajar-con-texto" class="nav-link" data-scroll-target="#stringr-trabajar-con-texto">stringr · Trabajar con texto</a>
+  <ul class="collapse">
+  <li><a href="#reclamos-de-una-tienda" id="toc-reclamos-de-una-tienda" class="nav-link" data-scroll-target="#reclamos-de-una-tienda">Clase 4 · Reclamos de una tienda</a></li>
+  <li><a href="#inventario-con-nombres-inconsistentes" id="toc-inventario-con-nombres-inconsistentes" class="nav-link" data-scroll-target="#inventario-con-nombres-inconsistentes">Clase 4 · Inventario con nombres inconsistentes</a></li>
+  <li><a href="#encuesta-sobre-transporte" id="toc-encuesta-sobre-transporte" class="nav-link" data-scroll-target="#encuesta-sobre-transporte">Clase 4 · Encuesta sobre transporte</a></li>
+  </ul></li>
+  <li><a href="#tidyr-reorganizar-tablas" id="toc-tidyr-reorganizar-tablas" class="nav-link" data-scroll-target="#tidyr-reorganizar-tablas">tidyr · Reorganizar tablas</a>
+  <ul class="collapse">
+  <li><a href="#lluvia-por-estación" id="toc-lluvia-por-estación" class="nav-link" data-scroll-target="#lluvia-por-estación">Clase 6 · Lluvia por estación</a></li>
+  <li><a href="#inscripciones-a-talleres" id="toc-inscripciones-a-talleres" class="nav-link" data-scroll-target="#inscripciones-a-talleres">Clase 6 · Inscripciones a talleres</a></li>
+  <li><a href="#sensores-y-fechas-sin-lectura" id="toc-sensores-y-fechas-sin-lectura" class="nav-link" data-scroll-target="#sensores-y-fechas-sin-lectura">Clase 6 · Sensores y fechas sin lectura</a></li>
+  <li><a href="#pedidos-con-códigos-compuestos" id="toc-pedidos-con-códigos-compuestos" class="nav-link" data-scroll-target="#pedidos-con-códigos-compuestos">Clase 6 · Pedidos con códigos compuestos</a></li>
+  </ul></li>
+  <li><a href="#tareas" id="toc-tareas" class="nav-link" data-scroll-target="#tareas">Tareas</a>
+  <ul class="collapse">
+  <li><a href="#cafetería-días-hábiles-y-fin-de-semana" id="toc-cafetería-días-hábiles-y-fin-de-semana" class="nav-link" data-scroll-target="#cafetería-días-hábiles-y-fin-de-semana">Clase 5 · Trabajo grupal II</a></li>
+  <li><a href="#festival-frecuencia-y-demora-típica" id="toc-festival-frecuencia-y-demora-típica" class="nav-link" data-scroll-target="#festival-frecuencia-y-demora-típica">Clase 5 · Festival · Frecuencia y demora típica</a></li>
+  <li><a href="#reclamos-auditar-una-clasificación" id="toc-reclamos-auditar-una-clasificación" class="nav-link" data-scroll-target="#reclamos-auditar-una-clasificación">Clase 4 · Examen parcial</a></li>
+  <li><a href="#lluvia-reportar-cobertura" id="toc-lluvia-reportar-cobertura" class="nav-link" data-scroll-target="#lluvia-reportar-cobertura">Clase 6 · Proyecto final</a></li>
+  </ul></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Laboratorio de análisis con tidyverse</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>Trece casos breves con datos ficticios que puede crear directamente en R. Copie y ejecute la preparación y luego pruebe cada ejemplo. En parejas, una persona escribe el código y la otra revisa qué representa una fila antes y después de cada paso.</p>
+<section id="antes-de-empezar" class="level2">
+<h2 class="anchored" data-anchor-id="antes-de-empezar">Antes de empezar</h2>
+<p>Instale los paquetes una vez con <code>install.packages(c("dplyr", "lubridate", "stringr", "tidyr"))</code>. Al abrir una sesión nueva, cargue los paquetes:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(lubridate)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(stringr)</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyr)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Consulte la agenda de <a href="./leccion-1.html">clase 4</a>, <a href="./leccion-2.html">clase 5</a> o <a href="./leccion-3.html">clase 6</a> para saber qué caso se explica en vivo, cuál se practica en clase y qué tarea debe entregar.</p>
+</section>
+<section id="dplyr-filtrar-y-resumir" class="level2">
+<h2 class="anchored" data-anchor-id="dplyr-filtrar-y-resumir">dplyr · Filtrar y resumir</h2>
+<section id="cafetería-del-campus" class="level3">
+<h3 class="anchored" data-anchor-id="cafetería-del-campus">Clase 5 · Cafetería del campus</h3>
+<p>¿Qué turno tiene más pedidos y cuál genera más ingresos?</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>pedidos <span class="ot">&lt;-</span> <span class="fu">tribble</span>(</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  <span class="sc">~</span>fecha_hora,       <span class="sc">~</span>producto,       <span class="sc">~</span>unidades, <span class="sc">~</span>precio_crc,</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  <span class="st">"2026-11-02 08:15"</span>, <span class="st">" Café "</span>,               <span class="dv">2</span>,        <span class="dv">1000</span>,</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>  <span class="st">"2026-11-02 09:10"</span>, <span class="st">"CAFÉ"</span>,                 <span class="dv">1</span>,        <span class="dv">1000</span>,</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>  <span class="st">"2026-11-02 12:20"</span>, <span class="st">"Almuerzo"</span>,             <span class="dv">2</span>,        <span class="dv">3500</span>,</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>  <span class="st">"2026-11-02 13:05"</span>, <span class="st">" ALMUERZO "</span>,           <span class="dv">1</span>,        <span class="dv">3500</span>,</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>  <span class="st">"2026-11-03 08:40"</span>, <span class="st">"café"</span>,                 <span class="dv">3</span>,        <span class="dv">1000</span>,</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>  <span class="st">"2026-11-03 12:10"</span>, <span class="st">"Almuerzo"</span>,             <span class="dv">1</span>,        <span class="dv">3500</span>,</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>  <span class="st">"2026-11-03 15:30"</span>, <span class="st">"Repostería"</span>,           <span class="dv">2</span>,        <span class="dv">1500</span>,</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>  <span class="st">"2026-11-03 16:00"</span>, <span class="st">" repostería "</span>,         <span class="dv">1</span>,        <span class="dv">1500</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>pedidos_limpios <span class="ot">&lt;-</span> pedidos <span class="sc">|&gt;</span></span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>    <span class="at">producto =</span> <span class="fu">str_to_lower</span>(<span class="fu">str_squish</span>(producto), <span class="at">locale =</span> <span class="st">"es"</span>),</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>    <span class="at">fecha_hora =</span> <span class="fu">ymd_hm</span>(fecha_hora, <span class="at">tz =</span> <span class="st">"America/Costa_Rica"</span>),</span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>    <span class="at">hora =</span> <span class="fu">hour</span>(fecha_hora),</span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>    <span class="at">turno =</span> <span class="fu">case_when</span>(hora <span class="sc">&lt;</span> <span class="dv">12</span> <span class="sc">~</span> <span class="st">"Mañana"</span>, hora <span class="sc">&lt;</span> <span class="dv">14</span> <span class="sc">~</span> <span class="st">"Mediodía"</span>, <span class="cn">TRUE</span> <span class="sc">~</span> <span class="st">"Tarde"</span>),</span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>    <span class="at">ingreso_crc =</span> unidades <span class="sc">*</span> precio_crc</span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>turnos <span class="ot">&lt;-</span> pedidos_limpios <span class="sc">|&gt;</span></span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(turno) <span class="sc">|&gt;</span></span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a>    <span class="at">pedidos =</span> <span class="fu">n</span>(), <span class="at">unidades =</span> <span class="fu">sum</span>(unidades), <span class="at">ingresos_crc =</span> <span class="fu">sum</span>(ingreso_crc),</span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a>    <span class="at">.groups =</span> <span class="st">"drop"</span></span>
+<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(<span class="fu">desc</span>(ingresos_crc))</span>
+<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a>turnos</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Cada fila es un pedido. Si alguien compra dos cafés, eso cuenta como <strong>un pedido</strong>, <strong>dos unidades</strong> y <strong>₡2 000 de ingreso</strong>.</p>
+<ol type="1">
+<li><code>str_squish()</code> quita espacios sobrantes y <code>str_to_lower()</code> unifica las mayúsculas. Así, « Café » y «CAFÉ» quedan como <code>café</code>.</li>
+<li><code>ymd_hm()</code> convierte el texto en fecha y hora, y <code>hour()</code> extrae la hora. Los casos de <code>case_when()</code> se evalúan en orden. Un pedido a las 12:00 cae en mediodía y uno a las 14:00, en tarde.</li>
+<li><code>group_by(turno)</code> permite aplicar las operaciones a cada turno. <code>n()</code> cuenta filas y <code>sum(unidades)</code> suma las cantidades; sus resultados pueden diferir. Mañana y mediodía tienen tres pedidos cada uno, y mediodía tiene más ingresos.</li>
+<li>Un filtro de ₡6 000 aplicado a <code>pedidos_limpios</code> busca <strong>pedidos individuales</strong>. El mismo umbral aplicado a <code>turnos</code> busca <strong>totales por turno</strong>.</li>
+</ol>
+<p><strong>En clase.</strong> Filtren el café antes de las 9 a. m. Luego seleccionen café o repostería con al menos dos unidades. Finalmente, comparen aplicar el umbral de ₡6 000 antes y después de agrupar por turno.</p>
+</section>
+<section id="cartelera-de-cine" class="level3">
+<h3 class="anchored" data-anchor-id="cartelera-de-cine">Clase 5 · Cartelera de cine</h3>
+<p>¿Cuáles fueron las dos películas con mayor asistencia de cada género?</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>cine <span class="ot">&lt;-</span> <span class="fu">tribble</span>(</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  <span class="sc">~</span>pelicula, <span class="sc">~</span>genero,      <span class="sc">~</span>asistentes,</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Órbita"</span>,  <span class="st">" Ciencia "</span>,         <span class="dv">120</span>,</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Futuro"</span>,  <span class="st">"CIENCIA"</span>,            <span class="dv">90</span>,</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Planeta"</span>, <span class="st">"ciencia"</span>,            <span class="dv">90</span>,</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>  <span class="st">"El viaje"</span>,<span class="st">"drama"</span>,              <span class="dv">84</span>,</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Lluvia"</span>,  <span class="st">"Drama"</span>,              <span class="dv">99</span>,</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Arena"</span>,   <span class="st">"drama"</span>,              <span class="dv">70</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>cine_limpio <span class="ot">&lt;-</span> cine <span class="sc">|&gt;</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">genero =</span> <span class="fu">str_to_lower</span>(<span class="fu">str_squish</span>(genero), <span class="at">locale =</span> <span class="st">"es"</span>))</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>cine_limpio <span class="sc">|&gt;</span></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(genero) <span class="sc">|&gt;</span></span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(<span class="fu">desc</span>(asistentes), pelicula, <span class="at">.by_group =</span> <span class="cn">TRUE</span>) <span class="sc">|&gt;</span></span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice_head</span>(<span class="at">n =</span> <span class="dv">2</span>) <span class="sc">|&gt;</span></span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ungroup</span>()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Tras unificar los nombres de género, <code>group_by(genero)</code> da a cada género su propia clasificación. <code>arrange()</code> ordena por asistencia y usa el título para desempatar. <code>slice_head(n = 2)</code> conserva dos filas de cada grupo. Si el criterio del evento exige premiar todos los empates, <code>slice_max(..., with_ties = TRUE)</code> puede devolver más de dos filas.</p>
+<p><strong>Revise el cálculo.</strong> En ciencia hay tres asistencias: 120, 90 y 90. ¿Qué pierde el resultado si exige exactamente dos títulos?</p>
+<p><strong>En clase.</strong> Usen <code>slice_max()</code> para conservar todos los empates en el segundo puesto. Expliquen por qué un género puede devolver más de dos filas.</p>
+</section>
+</section>
+<section id="lubridate-fechas-y-horas" class="level2">
+<h2 class="anchored" data-anchor-id="lubridate-fechas-y-horas">lubridate · Fechas y horas</h2>
+<section id="filas-en-un-festival" class="level3">
+<h3 class="anchored" data-anchor-id="filas-en-un-festival">Clase 5 · Filas en un festival</h3>
+<p>¿A qué hora hubo más personas que esperaron más de 15 minutos?</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>festival <span class="ot">&lt;-</span> <span class="fu">tribble</span>(</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  <span class="sc">~</span>llegada,          <span class="sc">~</span>espera_min,</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>  <span class="st">"2026-11-07 09:05"</span>,          <span class="dv">8</span>,</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>  <span class="st">"2026-11-07 09:25"</span>,         <span class="dv">20</span>,</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>  <span class="st">"2026-11-07 10:10"</span>,         <span class="dv">19</span>,</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>  <span class="st">"2026-11-07 10:25"</span>,         <span class="dv">25</span>,</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>  <span class="st">"2026-11-07 10:50"</span>,         <span class="dv">15</span>,</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>  <span class="st">"2026-11-07 11:05"</span>,         <span class="dv">16</span></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">llegada =</span> <span class="fu">ymd_hm</span>(llegada, <span class="at">tz =</span> <span class="st">"America/Costa_Rica"</span>),</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>         <span class="at">hora =</span> <span class="fu">hour</span>(llegada))</span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>festival <span class="sc">|&gt;</span> <span class="fu">filter</span>(espera_min <span class="sc">&gt;</span> <span class="dv">15</span>) <span class="sc">|&gt;</span> <span class="fu">count</span>(hora, <span class="at">sort =</span> <span class="cn">TRUE</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<p><code>hour(llegada)</code> saca la hora. Si la llegada fue a las 10:25, queda en el grupo de las 10. <code>espera_min &gt; 15</code> incluye 16 minutos y excluye exactamente 15. Después del filtro, <code>count(hora)</code> cuenta las esperas largas.</p>
+<p><strong>Para calcular una proporción</strong>, agrupe la tabla completa por hora y calcule la media de la condición lógica. En las 10 a. m., dos de tres esperas superan 15 minutos: aproximadamente 67 %. Si filtra primero las esperas largas, desaparecen las filas que hacen falta para el denominador.</p>
+<p><strong>En clase.</strong> Cuenten todas las llegadas por hora y calculen qué proporción esperó más de 15 minutos. Comparen el número absoluto con la proporción.</p>
+</section>
+<section id="torneo-de-fútbol" class="level3">
+<h3 class="anchored" data-anchor-id="torneo-de-fútbol">Clase 5 · Torneo de fútbol</h3>
+<p>¿Qué equipo consiguió más puntos en partidos de fin de semana?</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>partidos <span class="ot">&lt;-</span> <span class="fu">tribble</span>(</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  <span class="sc">~</span>fecha,       <span class="sc">~</span>equipo, <span class="sc">~</span>favor, <span class="sc">~</span>contra,</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>  <span class="st">"2026-11-06"</span>, <span class="st">"Norte"</span>,      <span class="dv">3</span>,       <span class="dv">0</span>,</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>  <span class="st">"2026-11-07"</span>, <span class="st">"Norte"</span>,      <span class="dv">2</span>,       <span class="dv">1</span>,</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>  <span class="st">"2026-11-08"</span>, <span class="st">"Norte"</span>,      <span class="dv">0</span>,       <span class="dv">0</span>,</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>  <span class="st">"2026-11-07"</span>, <span class="st">"Sur"</span>,        <span class="dv">1</span>,       <span class="dv">2</span>,</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>  <span class="st">"2026-11-08"</span>, <span class="st">"Sur"</span>,        <span class="dv">2</span>,       <span class="dv">0</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">fecha =</span> <span class="fu">ymd</span>(fecha),</span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">dia =</span> <span class="fu">wday</span>(fecha, <span class="at">week_start =</span> <span class="dv">1</span>),</span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">puntos =</span> <span class="fu">case_when</span>(favor <span class="sc">&gt;</span> contra <span class="sc">~</span> <span class="dv">3</span>L, favor <span class="sc">==</span> contra <span class="sc">~</span> <span class="dv">1</span>L, <span class="cn">TRUE</span> <span class="sc">~</span> <span class="dv">0</span>L)</span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>partidos <span class="sc">|&gt;</span></span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(dia <span class="sc">&gt;=</span> <span class="dv">6</span>) <span class="sc">|&gt;</span></span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(equipo) <span class="sc">|&gt;</span></span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">puntos =</span> <span class="fu">sum</span>(puntos), <span class="at">.groups =</span> <span class="st">"drop"</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<p><code>ymd()</code> interpreta la fecha y <code>wday(..., week_start = 1)</code> devuelve 1 para lunes, 6 para sábado y 7 para domingo. <code>case_when()</code> convierte el marcador de cada registro en 3, 1 o 0 puntos. Con <code>group_by(equipo)</code>, la suma se calcula por equipo.</p>
+<p><strong>Revise el cálculo.</strong> Norte tiene una victoria y un empate en el fin de semana. La victoria del viernes queda fuera del filtro de días.</p>
+<p><strong>En clase.</strong> Agreguen partidos jugados y puntos por partido al resumen. Expliquen por qué el partido del viernes queda fuera.</p>
+</section>
+<section id="reservas-de-tutorías" class="level3">
+<h3 class="anchored" data-anchor-id="reservas-de-tutorías">Clase 5 · Reservas de tutorías</h3>
+<p>¿Qué día tuvo una mayor proporción de ausencias?</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>citas <span class="ot">&lt;-</span> <span class="fu">tribble</span>(</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>  <span class="sc">~</span>fecha,       <span class="sc">~</span>asistio,</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>  <span class="st">"2026-11-02"</span>, <span class="cn">TRUE</span>,</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>  <span class="st">"2026-11-02"</span>, <span class="cn">FALSE</span>,</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>  <span class="st">"2026-11-03"</span>, <span class="cn">FALSE</span>,</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>  <span class="st">"2026-11-09"</span>, <span class="cn">FALSE</span>,</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>  <span class="st">"2026-11-09"</span>, <span class="cn">TRUE</span>,</span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>  <span class="st">"2026-11-10"</span>, <span class="cn">NA</span></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span></span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">dia =</span> <span class="fu">wday</span>(<span class="fu">ymd</span>(fecha), <span class="at">week_start =</span> <span class="dv">1</span>))</span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>citas <span class="sc">|&gt;</span></span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(asistio)) <span class="sc">|&gt;</span></span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(dia) <span class="sc">|&gt;</span></span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">citas_con_dato =</span> <span class="fu">n</span>(), <span class="at">proporcion_ausencias =</span> <span class="fu">mean</span>(<span class="sc">!</span>asistio),</span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a>            <span class="at">.groups =</span> <span class="st">"drop"</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<p><code>asistio == FALSE</code> representa una ausencia confirmada y <code>NA</code> indica que falta el dato. La negación <code>!asistio</code> convierte las ausencias en <code>TRUE</code>; <code>mean(!asistio)</code> calcula su proporción entre las citas que quedaron tras el filtro.</p>
+<p><strong>Compruebe el denominador.</strong> El martes hubo dos citas. Para una sabemos que la persona faltó y para la otra no hay dato. Por eso conviene decir «1 de 1 con dato» al informar el 100 %.</p>
+<p><strong>En clase.</strong> Calculen también cuántas citas tienen asistencia desconocida. Expliquen qué pasa si cuentan esas citas en el denominador de la proporción.</p>
+</section>
+<section id="entregas-de-un-comercio" class="level3">
+<h3 class="anchored" data-anchor-id="entregas-de-un-comercio">Clase 5 · Entregas de un comercio</h3>
+<p>¿Cuánto tardan las entregas por cantón?</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>entregas <span class="ot">&lt;-</span> <span class="fu">tribble</span>(</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>  <span class="sc">~</span>canton,     <span class="sc">~</span>salida,            <span class="sc">~</span>llegada,</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Cartago"</span>,   <span class="st">"2026-11-02 08:00"</span>, <span class="st">"2026-11-02 08:30"</span>,</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Cartago"</span>,   <span class="st">"2026-11-02 09:00"</span>, <span class="st">"2026-11-02 10:30"</span>,</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Paraíso"</span>,   <span class="st">"2026-11-02 10:00"</span>, <span class="st">"2026-11-02 10:40"</span>,</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Paraíso"</span>,   <span class="st">"2026-11-02 10:30"</span>, <span class="st">"2026-11-02 11:20"</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>    <span class="fu">across</span>(<span class="fu">c</span>(salida, llegada), <span class="sc">~</span> <span class="fu">ymd_hm</span>(.x, <span class="at">tz =</span> <span class="st">"America/Costa_Rica"</span>)),</span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">minutos =</span> <span class="fu">as.numeric</span>(<span class="fu">difftime</span>(llegada, salida, <span class="at">units =</span> <span class="st">"mins"</span>))</span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>entregas <span class="sc">|&gt;</span></span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(canton) <span class="sc">|&gt;</span></span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">mediana_min =</span> <span class="fu">median</span>(minutos), <span class="at">maximo_min =</span> <span class="fu">max</span>(minutos),</span>
+<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a>            <span class="at">.groups =</span> <span class="st">"drop"</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Con <code>across()</code> hacemos la misma conversión en las columnas de salida y llegada. <code>difftime()</code> calcula cuántos minutos pasaron entre las dos. <code>as.numeric()</code> deja el resultado como número para poder sacar la mediana y el máximo.</p>
+<p><strong>Revise el cálculo.</strong> De 09:00 a 10:30 pasan 90 minutos. En Cartago, la mediana de 30 y 90 es 60 minutos, y el máximo es 90. Si la llegada queda antes de la salida, revise ese registro antes de interpretarlo.</p>
+<p><strong>En clase.</strong> Encuentren todas las entregas que tardaron más de 45 minutos. Muestren cantón, duración y hora de llegada, de mayor a menor demora.</p>
+</section>
+<section id="asistencia-al-gimnasio" class="level3">
+<h3 class="anchored" data-anchor-id="asistencia-al-gimnasio">Clase 5 · Asistencia al gimnasio</h3>
+<p>¿Qué mes tuvo más visitas y cuál atrajo a más personas distintas?</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>visitas <span class="ot">&lt;-</span> <span class="fu">tribble</span>(</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>  <span class="sc">~</span>fecha,       <span class="sc">~</span>persona,</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>  <span class="st">"2026-10-01"</span>, <span class="st">"A"</span>,</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>  <span class="st">"2026-10-02"</span>, <span class="st">"A"</span>,</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>  <span class="st">"2026-10-03"</span>, <span class="st">"A"</span>,</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>  <span class="st">"2026-10-04"</span>, <span class="st">"B"</span>,</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>  <span class="st">"2026-11-01"</span>, <span class="st">"A"</span>,</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>  <span class="st">"2026-11-02"</span>, <span class="st">"C"</span>,</span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>  <span class="st">"2026-11-03"</span>, <span class="st">"D"</span></span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span></span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">mes =</span> <span class="fu">floor_date</span>(<span class="fu">ymd</span>(fecha), <span class="st">"month"</span>))</span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>visitas <span class="sc">|&gt;</span></span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(mes) <span class="sc">|&gt;</span></span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">visitas =</span> <span class="fu">n</span>(), <span class="at">personas =</span> <span class="fu">n_distinct</span>(persona), <span class="at">.groups =</span> <span class="st">"drop"</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<p><code>floor_date(..., "month")</code> pone el primer día del mes como etiqueta para agrupar las visitas. <code>n()</code> cuenta todas las visitas y <code>n_distinct(persona)</code> cuenta a cada persona una vez dentro del mes.</p>
+<p><strong>Revise el cálculo.</strong> En octubre hay cuatro visitas y dos personas. En noviembre hay tres visitas y tres personas. El mes que lidera depende de qué se cuente.</p>
+<p><strong>En clase.</strong> Cuenten las visitas por mes y persona. Filtren quienes visitaron más de una vez en el mismo mes.</p>
+</section>
+</section>
+<section id="stringr-trabajar-con-texto" class="level2">
+<h2 class="anchored" data-anchor-id="stringr-trabajar-con-texto">stringr · Trabajar con texto</h2>
+<section id="reclamos-de-una-tienda" class="level3">
+<h3 class="anchored" data-anchor-id="reclamos-de-una-tienda">Clase 4 · Reclamos de una tienda</h3>
+<p>¿Qué temas aparecen en los comentarios, incluso si un comentario menciona dos?</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>reclamos <span class="ot">&lt;-</span> <span class="fu">tibble</span>(</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">comentario =</span> <span class="fu">c</span>(<span class="st">"La ENTREGA tardó"</span>, <span class="st">"Problemas con el cobro"</span>,</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>                 <span class="st">"Entrega y devolución"</span>, <span class="st">"Gracias por la atención"</span>)</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">texto =</span> <span class="fu">str_to_lower</span>(<span class="fu">str_squish</span>(comentario), <span class="at">locale =</span> <span class="st">"es"</span>),</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">entrega =</span> <span class="fu">str_detect</span>(texto, <span class="st">"entrega"</span>),</span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">cobro =</span> <span class="fu">str_detect</span>(texto, <span class="st">"cobro"</span>),</span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">devolucion =</span> <span class="fu">str_detect</span>(texto, <span class="st">"devoluci[oó]n"</span>)</span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>reclamos <span class="sc">|&gt;</span> <span class="fu">summarise</span>(<span class="fu">across</span>(<span class="fu">c</span>(entrega, cobro, devolucion), sum))</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Una fila es un comentario. <code>comentario</code> conserva el texto original y <code>texto</code> guarda una copia preparada para buscar.</p>
+<ol type="1">
+<li><code>str_squish()</code> elimina espacios sobrantes y <code>str_to_lower(..., locale = "es")</code> convierte mayúsculas a minúsculas. Por ejemplo, «La ENTREGA tardó» queda como «la entrega tardó».</li>
+<li>Cada <code>str_detect()</code> devuelve <code>TRUE</code> si encuentra el texto que buscamos, y <code>FALSE</code> si no lo encuentra. <code>devoluci[oó]n</code> permite que la letra en esa posición sea <code>o</code> u <code>ó</code>. Un mismo comentario puede activar dos columnas.</li>
+<li><code>across()</code> aplica <code>sum()</code> a cada indicador. Al sumar, R cuenta cada <code>TRUE</code> como 1 y cada <code>FALSE</code> como 0. El resultado son conteos <strong>por tema</strong>.</li>
+</ol>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Comentario</th>
+<th style="text-align: right;">Entrega</th>
+<th style="text-align: right;">Cobro</th>
+<th style="text-align: right;">Devolución</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>La ENTREGA tardó</td>
+<td style="text-align: right;">Sí</td>
+<td style="text-align: right;">No</td>
+<td style="text-align: right;">No</td>
+</tr>
+<tr class="even">
+<td>Problemas con el cobro</td>
+<td style="text-align: right;">No</td>
+<td style="text-align: right;">Sí</td>
+<td style="text-align: right;">No</td>
+</tr>
+<tr class="odd">
+<td>Entrega y devolución</td>
+<td style="text-align: right;">Sí</td>
+<td style="text-align: right;">No</td>
+<td style="text-align: right;">Sí</td>
+</tr>
+<tr class="even">
+<td>Gracias por la atención</td>
+<td style="text-align: right;">No</td>
+<td style="text-align: right;">No</td>
+<td style="text-align: right;">No</td>
+</tr>
+<tr class="odd">
+<td><strong>Total por tema</strong></td>
+<td style="text-align: right;"><strong>2</strong></td>
+<td style="text-align: right;"><strong>1</strong></td>
+<td style="text-align: right;"><strong>1</strong></td>
+</tr>
+</tbody>
+</table>
+<p><code>entrega &amp; devolucion</code> exige que ocurran las dos condiciones. <code>entrega | devolucion</code> acepta cualquiera. Al negar una expresión entre paréntesis con <code>!</code>, se seleccionan las filas donde la combinación completa es falsa. Por ejemplo, <code>!(entrega | cobro | devolucion)</code> conserva los comentarios sin ninguna de esas menciones. Buscar «entrega» detecta el tema incluso en «la entrega fue rápida»; para determinar si hubo un problema hace falta leer el contexto.</p>
+<p><strong>En clase.</strong> Conserven los reclamos que mencionan conjuntamente entrega y devolución. Busquen una fila que no mencione ninguno de los tres temas.</p>
+</section>
+<section id="inventario-con-nombres-inconsistentes" class="level3">
+<h3 class="anchored" data-anchor-id="inventario-con-nombres-inconsistentes">Clase 4 · Inventario con nombres inconsistentes</h3>
+<p>¿Cuántos productos distintos quedan después de normalizar los nombres?</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>inventario <span class="ot">&lt;-</span> <span class="fu">tibble</span>(</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">producto_original =</span> <span class="fu">c</span>(<span class="st">" Café molido "</span>, <span class="st">"CAFÉ  MOLIDO"</span>, <span class="st">"Té negro"</span>,</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>                        <span class="st">" té negro "</span>, <span class="st">"Té verde"</span>)</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">producto =</span> <span class="fu">str_to_lower</span>(<span class="fu">str_squish</span>(producto_original), <span class="at">locale =</span> <span class="st">"es"</span>))</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>inventario <span class="sc">|&gt;</span></span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">antes =</span> <span class="fu">n_distinct</span>(producto_original), <span class="at">despues =</span> <span class="fu">n_distinct</span>(producto))</span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>inventario <span class="sc">|&gt;</span> <span class="fu">count</span>(producto, <span class="at">sort =</span> <span class="cn">TRUE</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Conserve la columna original para rastrear cambios. « Café molido » y «CAFÉ MOLIDO» quedan como «café molido» al aplicar ambas funciones. <code>n_distinct()</code> compara la cantidad de nombres únicos antes y después. <code>count(producto)</code> muestra cuántas filas se reunieron bajo cada nombre limpio.</p>
+<p><strong>Límite de la regla.</strong> Dos nombres con distinto significado pueden parecer similares. Revisar las variantes originales ayuda a detectar duplicados y a evitar unir productos distintos.</p>
+<p><strong>En clase.</strong> Muestren solamente los nombres que se repiten después de la limpieza. Cuenten sus variantes originales.</p>
+</section>
+<section id="encuesta-sobre-transporte" class="level3">
+<h3 class="anchored" data-anchor-id="encuesta-sobre-transporte">Clase 4 · Encuesta sobre transporte</h3>
+<p>¿Qué motivos mencionan quienes llegaron tarde?</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>encuesta <span class="ot">&lt;-</span> <span class="fu">tribble</span>(</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>  <span class="sc">~</span>tarde, <span class="sc">~</span>respuesta,</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>  <span class="cn">TRUE</span>,   <span class="st">"Mucho TRÁFICO y lluvia"</span>,</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>  <span class="cn">TRUE</span>,   <span class="st">"No pasó el bus"</span>,</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>  <span class="cn">TRUE</span>,   <span class="st">"Tráfico en carretera"</span>,</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>  <span class="cn">FALSE</span>,  <span class="st">"El bus llegó a tiempo"</span>,</span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>  <span class="cn">TRUE</span>,   <span class="st">"Se me hizo tarde"</span></span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span></span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">texto =</span> <span class="fu">str_to_lower</span>(<span class="fu">str_squish</span>(respuesta), <span class="at">locale =</span> <span class="st">"es"</span>),</span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">trafico =</span> <span class="fu">str_detect</span>(texto, <span class="st">"tr[aá]fico"</span>),</span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">lluvia =</span> <span class="fu">str_detect</span>(texto, <span class="st">"lluvia"</span>),</span>
+<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a>    <span class="at">bus =</span> <span class="fu">str_detect</span>(texto, <span class="st">"bus"</span>)</span>
+<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-16"><a href="#cb11-16" aria-hidden="true" tabindex="-1"></a>encuesta <span class="sc">|&gt;</span> <span class="fu">filter</span>(tarde) <span class="sc">|&gt;</span> <span class="fu">summarise</span>(<span class="fu">across</span>(<span class="fu">c</span>(trafico, lluvia, bus), sum))</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<p><code>tarde</code> identifica un grupo y el texto identifica temas. Primero se conservan las filas con <code>tarde == TRUE</code>. Luego se suman las columnas lógicas para ese grupo. Una persona puede mencionar dos motivos en la misma respuesta.</p>
+<p><strong>Para comparar grupos.</strong> Los conteos dan el número de respuestas que mencionan cada tema. Si los grupos tienen tamaños diferentes, acompañe el conteo con el número de respuestas del grupo antes de comparar.</p>
+<p><strong>En clase.</strong> Repitan el resumen para quienes llegaron a tiempo. Entre quienes llegaron tarde, encuentren quién no mencionó ninguno de los tres motivos.</p>
+</section>
+</section>
+<section id="tidyr-reorganizar-tablas" class="level2">
+<h2 class="anchored" data-anchor-id="tidyr-reorganizar-tablas">tidyr · Reorganizar tablas</h2>
+<section id="lluvia-por-estación" class="level3">
+<h3 class="anchored" data-anchor-id="lluvia-por-estación">Clase 6 · Lluvia por estación</h3>
+<p>¿Qué mes tuvo más lluvia registrada en cada estación?</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>lluvia_ancha <span class="ot">&lt;-</span> <span class="fu">tribble</span>(</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>  <span class="sc">~</span>estacion, <span class="sc">~</span>enero, <span class="sc">~</span>febrero, <span class="sc">~</span>marzo,</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Cartago"</span>,     <span class="dv">12</span>,       <span class="dv">0</span>,     <span class="dv">25</span>,</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Paraíso"</span>,     <span class="dv">18</span>,      <span class="cn">NA</span>,     <span class="dv">32</span></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>lluvia_larga <span class="ot">&lt;-</span> lluvia_ancha <span class="sc">|&gt;</span></span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_longer</span>(<span class="sc">-</span>estacion, <span class="at">names_to =</span> <span class="st">"mes"</span>, <span class="at">values_to =</span> <span class="st">"lluvia_mm"</span>)</span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>lluvia_larga <span class="sc">|&gt;</span></span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(lluvia_mm)) <span class="sc">|&gt;</span></span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(estacion) <span class="sc">|&gt;</span></span>
+<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice_max</span>(lluvia_mm, <span class="at">n =</span> <span class="dv">1</span>) <span class="sc">|&gt;</span></span>
+<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ungroup</span>()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<p><code>pivot_longer(-estacion)</code> guarda los encabezados mensuales en <code>mes</code> y los antiguos valores en <code>lluvia_mm</code>. El nombre de la estación se repite porque ahora hay una fila por estación y mes. Dos estaciones y tres meses producen seis filas, incluida la observación faltante.</p>
+<p><strong>Revise el cálculo.</strong> Busque febrero para Cartago y Paraíso antes y después de transformar. El cero de Cartago es una medición registrada. El <code>NA</code> de Paraíso sigue en la tabla larga; el filtro del ejemplo lo excluye solo al buscar un máximo observado.</p>
+<p><strong>En clase.</strong> Encuentren por separado la fila con cero y la fila con dato faltante. Después cuenten cuántos meses con dato tiene cada estación.</p>
+</section>
+<section id="inscripciones-a-talleres" class="level3">
+<h3 class="anchored" data-anchor-id="inscripciones-a-talleres">Clase 6 · Inscripciones a talleres</h3>
+<p>¿Cómo comparamos dos modalidades lado a lado?</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>talleres <span class="ot">&lt;-</span> <span class="fu">tribble</span>(</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>  <span class="sc">~</span>taller, <span class="sc">~</span>modalidad,   <span class="sc">~</span>inscritos,</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>  <span class="st">"R"</span>,     <span class="st">"Presencial"</span>,         <span class="dv">18</span>,</span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>  <span class="st">"R"</span>,     <span class="st">"Virtual"</span>,            <span class="dv">24</span>,</span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Excel"</span>, <span class="st">"Presencial"</span>,         <span class="dv">16</span>,</span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Mapas"</span>, <span class="st">"Presencial"</span>,         <span class="dv">12</span>,</span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Mapas"</span>, <span class="st">"Virtual"</span>,            <span class="dv">10</span></span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a>talleres_ancho <span class="ot">&lt;-</span> talleres <span class="sc">|&gt;</span></span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_wider</span>(<span class="at">names_from =</span> modalidad, <span class="at">values_from =</span> inscritos)</span>
+<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a>talleres_ancho</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<p><code>names_from = modalidad</code> toma los valores Presencial y Virtual para crear columnas. <code>values_from = inscritos</code> indica qué número va en cada celda. <code>taller</code> identifica la fila. Excel queda con <code>NA</code> en Virtual porque falta esa combinación en la tabla inicial.</p>
+<p><strong>Antes de usarlo en otros datos.</strong> Revise con <code>count(taller, modalidad)</code> que cada pareja aparezca una sola vez. Si hay duplicados, defina qué se debe sumar, promediar o conservar según el significado de los registros.</p>
+<p><strong>En clase.</strong> Calculen cuántas inscripciones más hubo en modalidad virtual que presencial. Identifiquen por qué Excel tiene un dato faltante en la comparación.</p>
+</section>
+<section id="sensores-y-fechas-sin-lectura" class="level3">
+<h3 class="anchored" data-anchor-id="sensores-y-fechas-sin-lectura">Clase 6 · Sensores y fechas sin lectura</h3>
+<p>¿Cómo podemos mostrar los días que no aparecen en la tabla?</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>lecturas <span class="ot">&lt;-</span> <span class="fu">tribble</span>(</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>  <span class="sc">~</span>sensor, <span class="sc">~</span>fecha,       <span class="sc">~</span>valor,</span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>  <span class="st">"A"</span>,     <span class="st">"2026-11-01"</span>,     <span class="dv">18</span>,</span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>  <span class="st">"A"</span>,     <span class="st">"2026-11-03"</span>,     <span class="dv">19</span>,</span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>  <span class="st">"B"</span>,     <span class="st">"2026-11-01"</span>,     <span class="cn">NA</span>,</span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>  <span class="st">"B"</span>,     <span class="st">"2026-11-03"</span>,     <span class="dv">20</span></span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span></span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">fecha =</span> <span class="fu">ymd</span>(fecha), <span class="at">fila_original =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a>lecturas_completas <span class="ot">&lt;-</span> lecturas <span class="sc">|&gt;</span></span>
+<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">complete</span>(sensor, <span class="at">fecha =</span> <span class="fu">seq</span>(<span class="fu">min</span>(fecha), <span class="fu">max</span>(fecha), <span class="at">by =</span> <span class="st">"day"</span>),</span>
+<span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a>           <span class="at">fill =</span> <span class="fu">list</span>(<span class="at">fila_original =</span> <span class="cn">FALSE</span>), <span class="at">explicit =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb14-13"><a href="#cb14-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-14"><a href="#cb14-14" aria-hidden="true" tabindex="-1"></a>lecturas_completas</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<p><code>seq(..., by = "day")</code> enumera todos los días del intervalo. <code>complete()</code> cruza los días con ambos sensores para hacer visibles las combinaciones sin fila. Con <code>fila_original</code> sabemos de dónde salió la fila. Si vale <code>FALSE</code>, la agregó <code>complete()</code>.</p>
+<p><strong>Revise el cálculo.</strong> El 2 de noviembre faltaba para los dos sensores. El sensor B del 1 de noviembre ya tenía fila, con un <code>NA</code> en el valor. En los tres casos falta una medición; solo dos filas fueron añadidas.</p>
+<p><strong>En clase.</strong> Separen las filas que agregó R de las que ya estaban pero no tenían una lectura. ¿Cuántas hay de cada tipo?</p>
+</section>
+<section id="pedidos-con-códigos-compuestos" class="level3">
+<h3 class="anchored" data-anchor-id="pedidos-con-códigos-compuestos">Clase 6 · Pedidos con códigos compuestos</h3>
+<p>¿Cómo separamos sede y turno cuando comparten una columna?</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>codigos <span class="ot">&lt;-</span> <span class="fu">tribble</span>(</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>  <span class="sc">~</span>codigo,          <span class="sc">~</span>pedidos,</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Cartago-Manana"</span>,       <span class="dv">12</span>,</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Cartago-Tarde"</span>,         <span class="dv">8</span>,</span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Paraiso-Manana"</span>,       <span class="dv">10</span>,</span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Paraiso-Tarde"</span>,         <span class="dv">6</span></span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a>por_sede <span class="ot">&lt;-</span> codigos <span class="sc">|&gt;</span></span>
+<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">separate_wider_delim</span>(codigo, <span class="at">delim =</span> <span class="st">"-"</span>, <span class="at">names =</span> <span class="fu">c</span>(<span class="st">"sede"</span>, <span class="st">"turno"</span>))</span>
+<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a>por_sede</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<p><code>separate_wider_delim()</code> separa cada código en el guion. En «Cartago-Manana», Cartago va a <code>sede</code> y Manana a <code>turno</code>. La columna <code>pedidos</code> conserva sus valores. Después, <code>pivot_wider()</code> permite comparar ambos turnos en la misma fila.</p>
+<p><strong>Compruebe el supuesto.</strong> Los cuatro códigos tienen un solo guion. Si apareciera un código de otro formato, convendría revisar cómo separarlo antes de calcular totales.</p>
+<p><strong>En clase.</strong> Conviertan mañana y tarde en columnas con <code>pivot_wider()</code> y calculen el total de pedidos por sede.</p>
+</section>
+</section>
+<section id="tareas" class="level2">
+<h2 class="anchored" data-anchor-id="tareas">Tareas</h2>
+<p>Entreguen el archivo de R, la tabla que pide cada tarea y una explicación breve. El código debe correr de principio a fin. Cada tarea vale 10 puntos: 4 por preparar bien los datos, 3 por la tabla que produce el código y 3 por explicar el resultado con los datos a la vista.</p>
+<section id="cafetería-días-hábiles-y-fin-de-semana" class="level3">
+<h3 class="anchored" data-anchor-id="cafetería-días-hábiles-y-fin-de-semana">Clase 5 · Trabajo grupal II</h3>
+<p><strong>Cafetería en días hábiles y fin de semana</strong></p>
+<p><a href="tarea-5.R" download="tarea-5.R">Descargar plantilla en R. Trabajo grupal II</a></p>
+<p>En grupo, inventen seis pedidos: tres del viernes 6 y tres del sábado 7 de noviembre de 2026. Escriban algún producto de más de una forma, con espacios de más o mayúsculas, y apliquen la limpieza que vimos en clase. Entreguen una tabla con la cantidad de pedidos, el ingreso total y el ingreso promedio por pedido para cada tipo de día. ¿El mismo tipo de día queda de primero al comparar el total y el promedio? Pueden usar los seis pedidos nuevos o juntarlos con los anteriores. Si usan todos, expliquen qué efecto tiene comparar grupos con distinta cantidad de pedidos.</p>
+</section>
+<section id="festival-frecuencia-y-demora-típica" class="level3">
+<h3 class="anchored" data-anchor-id="festival-frecuencia-y-demora-típica">Clase 5 · Festival · Frecuencia y demora típica</h3>
+<p><a href="tarea-5-festival.R" download="tarea-5-festival.R">Descargar en R: Filas en el festival</a></p>
+<p>A partir del ejemplo del festival, haga una tabla por hora con llegadas, mediana de espera y proporción de esperas mayores a 15 minutos. Conserve horas con al menos dos llegadas. Explique qué mediría para decidir dónde abrir otra fila.</p>
+</section>
+<section id="reclamos-auditar-una-clasificación" class="level3">
+<h3 class="anchored" data-anchor-id="reclamos-auditar-una-clasificación">Clase 4 · Examen parcial</h3>
+<p><strong>Reclamos de una tienda</strong></p>
+<p><a href="tarea-4.R" download="tarea-4.R">Descargar plantilla en R. Examen parcial</a></p>
+<p>Agregue «DEVOLUCION por el cobro» y «Mejor atención» a los comentarios del ejemplo. Vuelva a limpiar el texto y cuente cuántos comentarios mencionan dos o más temas y cuántos no mencionan ninguno. Dé un ejemplo de algo que una búsqueda por palabras podría pasar por alto.</p>
+</section>
+<section id="lluvia-reportar-cobertura" class="level3">
+<h3 class="anchored" data-anchor-id="lluvia-reportar-cobertura">Clase 6 · Proyecto final</h3>
+<p><strong>Lluvia y cobertura por estación</strong></p>
+<p><a href="tarea-6.R" download="tarea-6.R">Descargar plantilla en R. Proyecto final</a></p>
+<p>Agregue abril a la tabla, con 0 mm para Cartago y 20 mm para Paraíso. Pase los meses a filas y haga un resumen por estación: cuántos meses tienen dato, cuántos no y cuánto suman las mediciones que sí se registraron. Al final, vuelva a poner los meses en columnas. Explique qué hay que tomar en cuenta al comparar estaciones cuando en una se midieron menos meses.</p>
+
+
+</section>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copiado");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copiado");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>
